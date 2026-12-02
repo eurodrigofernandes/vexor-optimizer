@@ -1,3 +1,5 @@
+![Vexor Optimizer: o otimizador gamer para Windows](img/banner.png)
+
 # Vexor Optimizer
 
 Otimizador e diagnostico para PCs gamer com Windows 10 e 11. A varredura so le o sistema; nada muda sem voce clicar,
