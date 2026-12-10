@@ -17,7 +17,10 @@ SHA-256: `242fc765eb64e661ce2951629ea816b0b0273d0409ff3d80fdd9fc2ff389350f`
 
 1. Execute o `Instalar_Vexor_Optimizer.exe` e aceite o aviso do Windows (UAC).
 2. O instalador nao e assinado digitalmente: se o SmartScreen avisar, clique em **Mais informacoes** > **Executar assim mesmo**.
-3. Entre com o usuario e a senha que voce recebeu. Na primeira vez, mande o codigo do PC (formato `XXXX-XXXX`) para quem te deu o acesso.
+3. Crie a sua conta (e-mail e senha) ou entre com o Google. O administrador confirma a conta e te manda a chave de liberacao
+   (`VX-XXXX-XXXX-XXXX`); digite a chave na tela do Vexor para liberar este PC.
+
+[Site](https://eurodrigofernandes.github.io/vexor-optimizer/) | [Politica de Privacidade](https://eurodrigofernandes.github.io/vexor-optimizer/privacidade.html)
 
 ## Atualizacoes
 
