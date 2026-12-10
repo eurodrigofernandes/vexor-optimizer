@@ -1,29 +1,262 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vexor Optimizer: o otimizador gamer para Windows</title>
-<meta name="description" content="Vexor Optimizer faz uma varredura somente leitura do seu PC, mostra o que deixa o computador lento e aplica correções com confirmação e jeito de desfazer.">
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vexor Optimizer | O otimizador gamer para Windows</title>
+<meta name="description" content="Vexor Optimizer lê o seu PC sem alterar nada, mostra o que atrasa o jogo e só aplica cada ajuste com a sua confirmação, com jeito de desfazer.">
+<meta name="theme-color" content="#0E0F11">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;background:#0b0c0f;color:#d7dbe2;font:16px/1.65 "Segoe UI",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:48px 22px 72px}
-h1{font-size:30px;margin:0 0 6px;color:#fff;letter-spacing:.2px}
-h2{font-size:19px;margin:34px 0 8px;color:#fff}
-p,li{color:#b9bfca}a{color:#7cc4ff}
-.sub{color:#8e95a3;margin:0 0 28px}
-.marca{display:inline-block;font-weight:800;letter-spacing:4px;color:#2eff3a;font-size:13px;margin-bottom:18px}
-.cartao{background:#15171c;border:1px solid #262a33;border-radius:14px;padding:18px 20px;margin:18px 0}
-.botao{display:inline-block;background:#7cc4ff;color:#07121c;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none;margin:8px 0}
-ul{padding-left:20px}footer{margin-top:44px;color:#6f7685;font-size:14px}
-</style></head><body><main>
-<span class="marca">VEXOR OPTIMIZER</span>
-<h1>O otimizador gamer para Windows</h1>
-<p class="sub">Seu PC mais rápido para jogar, com cada ajuste explicado e com um jeito de desfazer.</p>
-<div class="cartao">
-<p>O Vexor Optimizer faz uma varredura do seu PC que <strong>só lê</strong>: nada é alterado sozinho. Você vê uma nota de 0 a 100, o que deixa o computador lento e o que falta ajustar. Cada correção pede a sua confirmação e guarda um script para desfazer.</p>
-<p>Funciona no Windows 10 e no Windows 11.</p>
-<a class="botao" href="https://github.com/eurodrigofernandes/vexor-optimizer#readme">Baixar o instalador</a>
-</div>
-<h2>Conta</h2>
-<p>A conta é grátis e vale em qualquer PC: você pode criá-la com e-mail e senha ou entrar com o Google. Cada computador é liberado por uma chave. O que guardamos da sua conta está na <a href="privacidade.html">Política de Privacidade</a>.</p>
-<footer>Vexor Optimizer · Instagram <a href="https://www.instagram.com/vexor.optimizer/">@vexor.optimizer</a> · <a href="privacidade.html">Política de Privacidade</a></footer>
-</main></body></html>
+:root{
+  --bg:#0E0F11; --side:#141519; --panel:#1A1C20; --panel-2:#23252B; --line:#2C2F36; --line-2:#41454E;
+  --text:#ECEDF0; --muted:#A9ADB6; --faint:#8C909A;
+  --gelo:#7CC4FF; --gelo-soft:rgba(124,196,255,.12); --gelo-line:rgba(124,196,255,.45); --ink:#0E0F11;
+  --ok:#5BE38A; --warn:#F5B544;
+  --f-body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --f-mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p,ul,figure{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+:focus-visible{outline:2px solid var(--gelo);outline-offset:3px;border-radius:6px}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:50;background:rgba(14,15,17,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topo .wrap{display:flex;align-items:center;gap:26px;padding-block:12px}
+.marca{display:flex;align-items:center;gap:11px;text-decoration:none}
+.marca svg{width:34px;height:34px}
+.marca b{display:block;font-weight:800;letter-spacing:.34em;font-size:15px;line-height:1}
+.marca small{display:block;font:600 8.5px/1 var(--f-mono);letter-spacing:.5em;color:var(--faint);margin-top:5px}
+.menu{display:flex;gap:4px;margin-left:auto}
+.menu a{text-decoration:none;color:var(--muted);font-size:14px;padding:8px 12px;border-radius:8px}
+.menu a:hover{color:var(--text);background:var(--panel)}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:12px;border:1px solid var(--gelo);background:var(--gelo);color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .2s}
+.bt:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(124,196,255,.28)}
+.bt.o{background:transparent;color:var(--text);border-color:var(--line-2)}
+.bt.o:hover{border-color:var(--gelo-line);box-shadow:none}
+.topo .bt{padding:9px 16px;font-size:13px}
+
+/* hero */
+.hero{position:relative;padding-block:72px 64px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto 35%;height:90%;background:radial-gradient(closest-side,rgba(124,196,255,.16),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.08fr 1fr;gap:44px;align-items:center}
+.eyebrow{font:700 11.5px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gelo)}
+.hero h1{margin-top:18px;font-size:clamp(34px,4.3vw,52px);font-weight:800;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--ok)}
+.lead{margin-top:20px;font-size:18px;color:var(--muted);max-width:33em}
+.acoes{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+.selos{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--muted);font-size:13.5px}
+.selos span{display:inline-flex;align-items:center;gap:8px}
+.selos i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px rgba(91,227,138,.6)}
+.moldura{position:relative;background:var(--panel);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(124,196,255,.05)}
+.moldura .barra{display:flex;gap:6px;padding:10px 14px;background:var(--side);border-bottom:1px solid var(--line)}
+.moldura .barra i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
+.moldura img{width:100%}
+.hero .moldura::after{content:"";position:absolute;left:0;right:0;top:0;height:90px;background:linear-gradient(180deg,transparent,rgba(124,196,255,.10),transparent);animation:varre 6s ease-in-out infinite;pointer-events:none}
+@keyframes varre{0%{transform:translateY(-110px)}100%{transform:translateY(520px)}}
+
+/* secoes */
+.sec{padding-block:84px}
+.sec.alt{background:var(--side);border-block:1px solid var(--line)}
+.cab{max-width:720px}
+.cab h2{margin-top:12px;font-size:clamp(28px,3.6vw,42px);font-weight:800;line-height:1.12;text-wrap:balance}
+.cab p{margin-top:14px;color:var(--muted);font-size:17px}
+
+/* como funciona */
+.passos{margin-top:42px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:p}
+.passo{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 22px 26px;counter-increment:p}
+.passo::before{content:counter(p,decimal-leading-zero);font:700 13px/1 var(--f-mono);color:var(--gelo);letter-spacing:.12em}
+.passo h3{margin-top:14px;font-size:18px}
+.passo p{margin-top:9px;color:var(--muted);font-size:14.5px}
+
+/* destaques */
+.dest{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center;margin-top:72px}
+.dest.inv{grid-template-columns:1.1fr .9fr}.dest.inv .dest-txt{order:2}
+.dest h3{font-size:clamp(24px,3vw,32px);font-weight:800}
+.dest p{margin-top:12px;color:var(--muted);font-size:17px}
+.dest ul{margin-top:18px;padding:0;list-style:none;display:grid;gap:10px}
+.dest li{position:relative;padding-left:26px;color:var(--text);font-size:15px}
+.dest li::before{content:"";position:absolute;left:2px;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px rgba(91,227,138,.5)}
+
+/* seguranca */
+.seg{margin-top:40px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.seg div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 24px 26px}
+.seg h3{font-size:18px}.seg p{margin-top:8px;color:var(--muted);font-size:15px}
+.seg .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--gelo-soft);border:1px solid var(--gelo-line);color:var(--gelo);margin-bottom:14px}
+.seg .ic svg{width:20px;height:20px}
+.fim-seg{margin-top:22px;padding:18px 22px;border:1px solid rgba(245,181,68,.35);background:rgba(245,181,68,.07);border-radius:14px;color:var(--muted);font-size:14.5px}
+.fim-seg b{color:var(--warn)}
+
+/* conta */
+.conta{margin-top:42px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.lista{margin:0;padding:0;list-style:none;counter-reset:c;display:grid;gap:14px}
+.lista li{counter-increment:c;position:relative;padding:18px 20px 18px 66px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.lista li::before{content:counter(c);position:absolute;left:18px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-mono);color:var(--gelo);background:var(--gelo-soft);border:1px solid var(--gelo-line)}
+.lista b{display:block;font-size:16px}.lista span{display:block;margin-top:3px;color:var(--muted);font-size:14.5px}
+.lista code{font:600 13px var(--f-mono);color:var(--gelo)}
+.fotos-conta{display:grid;gap:16px}
+.fotos-conta .moldura img,.fotos-conta .moldura .sem-foto{aspect-ratio:16/10}
+.valid{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+.valid span{font:600 12.5px var(--f-mono);color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:6px 12px}
+
+/* baixar */
+.baixar{margin-top:36px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}
+.card h3{font-size:20px}.card p{margin-top:8px;color:var(--muted);font-size:15px}
+.card .bt{margin-top:20px}
+.card ol{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:14.5px;display:grid;gap:8px}
+.card ol b{color:var(--text)}
+.mini{margin-top:16px;font:12.5px/1.5 var(--f-mono);color:var(--faint);word-break:break-all}
+
+/* faq */
+.faq{margin-top:36px;display:grid;gap:10px;max-width:860px}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 20px}
+.faq details[open]{border-color:var(--line-2)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:17px 0;font-weight:600;font-size:15.5px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:700 20px/1 var(--f-mono);color:var(--gelo);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding-bottom:18px;color:var(--muted);font-size:15px;max-width:70ch}
+
+footer{border-top:1px solid var(--line);padding-block:34px 44px;color:var(--faint);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+footer a{color:var(--muted)}footer .dir{margin-left:auto}
+
+/* entrada ao rolar */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+@media (max-width:980px){
+  .hero .wrap,.dest,.dest.inv,.conta,.baixar{grid-template-columns:1fr}
+  .dest.inv .dest-txt{order:0}
+  .passos{grid-template-columns:repeat(2,1fr)}
+  .menu{display:none}.topo .bt{margin-left:auto}
+}
+@media (max-width:620px){
+  .passos,.seg{grid-template-columns:1fr}
+  .sec{padding-block:60px}
+  .hero{padding-block:44px}
+}
+</style>
+</head>
+<body>
+
+<header class="topo"><div class="wrap">
+  <a class="marca" href="#inicio" aria-label="Vexor Optimizer"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9h6l5 13 5-13h6L23 31h-6z" fill="#FF2BD6" opacity=".7" transform="translate(-1.2 0)"/><path d="M9 9h6l5 13 5-13h6L23 31h-6z" fill="#2BE0FF" opacity=".7" transform="translate(1.2 0)"/><path d="M9 9h6l5 13 5-13h6L23 31h-6z" fill="#33FF33"/><rect x="11" y="25" width="18" height="2.2" rx="1" fill="#0E0F11"/></svg><span><b>VEXOR</b><small>OPTIMIZER</small></span></a>
+  <nav class="menu" aria-label="Seções">
+    <a href="#como">Como funciona</a><a href="#seguranca">Segurança</a><a href="#conta">Conta</a><a href="#duvidas">Dúvidas</a>
+  </nav>
+  <a class="bt" href="#baixar">Baixar</a>
+</div></header>
+
+<main id="inicio">
+
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="eyebrow">Otimizador de PC para jogos · Windows 10 e 11</div>
+    <h1>Seu PC mais rápido para jogar, com cada ajuste <em>explicado</em>.</h1>
+    <p class="lead">O Vexor lê o seu computador sem alterar nada, mostra o que está atrasando o jogo e só aplica uma correção depois da sua confirmação. Tudo tem um jeito de desfazer.</p>
+    <div class="acoes"><a class="bt" href="#baixar">Baixar o instalador</a><a class="bt o" href="#como">Como funciona</a></div>
+    <div class="selos"><span><i></i>A varredura só lê</span><span><i></i>Ponto de restauração antes de otimizar</span><span><i></i>Não mexe em anticheat</span></div>
+  </div>
+  <figure class="moldura"><div class="barra"><i></i><i></i><i></i></div><img src="img/menus/inicio.jpg" alt="Tela inicial do Vexor Optimizer, com a nota do PC e o que fazer agora" width="1920" height="1080"></figure>
+</div></section>
+
+<section class="sec alt" id="como"><div class="wrap">
+  <div class="cab reveal"><div class="eyebrow">Como funciona</div><h2>Você vê tudo antes de qualquer coisa mudar.</h2>
+  <p>Do primeiro clique ao desfazer, o Vexor mostra o que vai fazer e por quê.</p></div>
+  <div class="passos">
+    <div class="passo reveal"><h3>Varredura só de leitura</h3><p>Lê as peças, o Windows, a rede, os drivers e os jogos instalados em cerca de 2 minutos. Nada é alterado.</p></div>
+    <div class="passo reveal"><h3>Nota de 0 a 100</h3><p>Mostra o que deixa o PC lento e o que falta ajustar, para o seu perfil: desktop ou notebook, gamer ou trabalho.</p></div>
+    <div class="passo reveal"><h3>Você aprova cada ajuste</h3><p>Cada correção é um botão. O Windows pede a permissão de administrador e uma janela protegida confirma o que vai mudar.</p></div>
+    <div class="passo reveal"><h3>Sempre dá para desfazer</h3><p>Antes de otimizar, o Vexor cria um ponto de restauração e guarda o script de reversão de cada ajuste.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="destaques"><div class="wrap">
+  <div class="cab reveal"><div class="eyebrow">Em destaque</div><h2>Feito para quem joga.</h2></div>
+<div class="dest reveal"><div class="dest-txt"><h3>Modo Turbo</h3><p>Escolha o jogo e jogue com o PC focado nele. Tudo volta ao normal quando o jogo fecha.</p><ul><li>Catálogo com os jogos instalados (Steam, Epic, Riot e Battle.net)</li><li>Ajustes por jogo: rede com prioridade, mira sem aceleração, janela mais rápida</li><li>Botão Ativar Turbo prepara o PC e abre o jogo</li></ul></div><figure class="moldura"><div class="barra"><i></i><i></i><i></i></div><img src="img/menus/turbo.jpg" alt="Tela Modo Turbo do Vexor" loading="lazy" width="1920" height="1080"></figure></div><div class="dest inv reveal"><div class="dest-txt"><h3>Overlay em jogos</h3><p>Uma janela por cima do jogo com os números que importam, no modelo e na posição que você escolher.</p><ul><li>FPS, 1% low e gráfico do tempo de quadro</li><li>Placa de vídeo, processador e memória ao vivo</li><li>Avisa quando o jogo está em tela cheia exclusiva</li></ul></div><figure class="moldura"><div class="barra"><i></i><i></i><i></i></div><img src="img/menus/overlay.jpg" alt="Tela Overlay em jogos do Vexor" loading="lazy" width="1920" height="1080"></figure></div><div class="dest reveal"><div class="dest-txt"><h3>Ping e rota</h3><p>Um check antes da partida: Pode jogar, Atenção ou Melhor esperar, comparado com o seu normal.</p><ul><li>Mede o caminho até os servidores dos jogos</li><li>Compara com o histórico da sua conexão</li><li>Sem instalar nada além do Vexor</li></ul></div><figure class="moldura"><div class="barra"><i></i><i></i><i></i></div><img src="img/menus/ping.jpg" alt="Tela Ping e rota do Vexor" loading="lazy" width="1920" height="1080"></figure></div>
+</div></section>
+
+<section class="sec alt" id="seguranca"><div class="wrap">
+  <div class="cab reveal"><div class="eyebrow">Segurança</div><h2>Nada muda no seu PC sem passar por você duas vezes.</h2>
+  <p>O Vexor foi pensado para ser seguro de usar, mesmo em um PC que você não quer arriscar.</p></div>
+  <div class="seg">
+    <div class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Dupla confirmação</h3><p>O relatório só pede o que a varredura listou. Cada ajuste passa pelo botão, pela permissão do Windows e por uma janela protegida.</p></div>
+    <div class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span><h3>Ponto de restauração e Desfazer</h3><p>Antes de otimizar, o Vexor cria um ponto de restauração. Cada ajuste guarda a reversão, e o Histórico desfaz de uma vez.</p></div>
+    <div class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Seus dados ficam no seu PC</h3><p>O resultado da varredura não é enviado para ninguém. À conta vão só o e-mail, o nome e a chave. <a href="privacidade.html">Política de Privacidade</a>.</p></div>
+    <div class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></span><h3>Anticheat fora do alcance</h3><p>O Vexor não mexe em anticheat, Secure Boot nem TPM. Esses itens aparecem só como aviso.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="conta"><div class="wrap">
+  <div class="cab reveal"><div class="eyebrow">Conta e licença</div><h2>Uma conta sua, uma chave para cada PC.</h2>
+  <p>A conta vale em qualquer computador. A chave de liberação diz qual PC pode usar o Vexor.</p></div>
+  <div class="conta">
+    <ol class="lista reveal">
+      <li><b>Crie a sua conta</b><span>Com e-mail e senha ou entrando com o Google.</span></li>
+      <li><b>Aguarde a confirmação</b><span>O administrador confirma a conta e te envia a chave de liberação, no formato <code>VX-XXXX-XXXX-XXXX</code>.</span></li>
+      <li><b>Libere o seu PC</b><span>Digite a chave na tela do Vexor. Uma chave libera um PC.</span></li>
+      <li><b>Formatou ou trocou de PC?</b><span>Fale com o administrador: ele libera a chave para o PC novo.</span></li>
+    </ol>
+    <div class="fotos-conta reveal">
+      <figure class="moldura"><div class="barra"><i></i><i></i><i></i></div><img src="img/site/entrada.jpg" alt="Tela de entrada do Vexor Optimizer" onerror="this.outerHTML='<div class=sem-foto>captura em preparo · entrada</div>'" width="1920" height="1080"></figure>
+      <figure class="moldura"><div class="barra"><i></i><i></i><i></i></div><img src="img/site/conta.jpg" alt="Menu Conta do Vexor, com a licença e a versão" onerror="this.outerHTML='<div class=sem-foto>captura em preparo · conta</div>'" width="1920" height="1080"></figure>
+    </div>
+  </div>
+  <div class="valid reveal"><span>Validade: 30 dias, 6 meses, 1 ano ou vitalícia</span><span>Aviso 7 dias antes de vencer</span><span>Entrar com o Google</span><span>Esqueci a senha por código no e-mail</span></div>
+  <div class="acoes reveal"><a class="bt" href="https://www.instagram.com/vexor.optimizer/">Pedir a minha chave no Instagram</a></div>
+</div></section>
+
+<section class="sec alt" id="baixar"><div class="wrap">
+  <div class="cab reveal"><div class="eyebrow">Baixar</div><h2>Instale o Vexor e faça a primeira varredura.</h2>
+  <p>Versão 1.50 para Windows 10 e 11. Depois de instalado, o próprio Vexor avisa quando sai uma versão nova.</p></div>
+  <div class="baixar">
+    <div class="card reveal"><h3>Instalador do Vexor Optimizer</h3><p>Um instalador com assistente: boas-vindas, termos de uso, pasta e atalhos.</p>
+      <a class="bt" href="https://github.com/eurodrigofernandes/vexor-optimizer/raw/main/Instalar_Vexor_Optimizer.exe">Baixar o instalador</a>
+      <div class="mini">Antes de executar, confira o SHA-256 na <a href="https://github.com/eurodrigofernandes/vexor-optimizer#readme">página do download</a>.</div></div>
+    <div class="card reveal"><h3>Como instalar</h3>
+      <ol><li>Execute o instalador e aceite o aviso do Windows (UAC).</li>
+      <li>O instalador não é assinado digitalmente: se o SmartScreen avisar, clique em <b>Mais informações</b> e <b>Executar assim mesmo</b>.</li>
+      <li>Crie a sua conta e digite a chave de liberação.</li></ol></div>
+  </div>
+</div></section>
+
+<section class="sec" id="duvidas"><div class="wrap">
+  <div class="cab reveal"><div class="eyebrow">Perguntas frequentes</div><h2>Dúvidas comuns.</h2></div>
+  <div class="faq reveal">
+    <details><summary>A varredura altera alguma coisa no meu PC?</summary><p>Não. A varredura só lê. Nada muda até você clicar em um botão, aprovar a permissão de administrador e confirmar na janela protegida.</p></details>
+    <details><summary>Dá para desfazer o que o Vexor fez?</summary><p>Sim. O Vexor cria um ponto de restauração antes de otimizar e guarda o script de reversão de cada ajuste. O menu Histórico tem um botão para desfazer tudo.</p></details>
+    <details><summary>Funciona com jogos que têm anticheat?</summary><p>O Vexor não mexe em anticheat, Secure Boot nem TPM; esses itens aparecem só como aviso. Alguns ajustes por jogo são desligados por padrão em jogos com anticheat.</p></details>
+    <details><summary>Meus dados saem do computador?</summary><p>O resultado da varredura fica no seu PC. À conta vão só e-mail, nome e a chave de liberação. Veja a <a href="privacidade.html">Política de Privacidade</a>.</p></details>
+    <details><summary>Preciso de internet para usar?</summary><p>Para entrar e conferir a licença, sim. Depois de entrar, o Vexor continua abrindo por até 7 dias sem internet. O assistente de ajuda responde pelo manual embutido, sem enviar a sua pergunta.</p></details>
+    <details><summary>Formatei o PC. E agora?</summary><p>Instale o Vexor de novo e entre na sua conta. Como a sua chave ficou presa ao PC antigo, fale com o administrador para liberá-la.</p></details>
+    <details><summary>Funciona em notebook?</summary><p>Sim. O Vexor avalia o PC em quatro perfis: desktop gamer, desktop de trabalho, notebook gamer e notebook de trabalho.</p></details>
+  </div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <span>Vexor Optimizer · versão 1.50</span>
+  <a href="privacidade.html">Política de Privacidade</a>
+  <a href="https://www.instagram.com/vexor.optimizer/">Instagram @vexor.optimizer</a>
+  <span class="dir">Windows 10 e 11</span>
+</div></footer>
+
+<script>
+(function(){
+  // entrada ao rolar
+  var rv=[].slice.call(document.querySelectorAll('.reveal'));
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}})},{threshold:.12});rv.forEach(function(r){io.observe(r)})}
+  else rv.forEach(function(r){r.classList.add('vis')});
+})();
+</script>
+</body>
+</html>
