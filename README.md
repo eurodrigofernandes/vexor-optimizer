@@ -11,7 +11,7 @@ aprovar a permissao de administrador e confirmar, sempre com script de reversao.
 
 [**Baixar o instalador (Instalar_Vexor_Optimizer.exe)**](https://github.com/eurodrigofernandes/vexor-optimizer/raw/main/Instalar_Vexor_Optimizer.exe)
 
-SHA-256: `06f964aef247b1e6b39d28c05ba960db42312a5304f22967868d9aef2a55fe62`
+SHA-256: `ca7df2a4a402dc2a23120425d256ae310fc8eb0ca4fe33362356c2a57f966ec7`
 
 ## Instalar
 
