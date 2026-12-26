@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel de contas | Vexor Optimizer</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E0F11">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://hgahnrhrsvmrecxeyhmo.supabase.co; base-uri 'none'; form-action 'none'">
+<!-- So a chave publica do Supabase. Quem protege e o banco: projeto\supabase\painel.sql confere o administrador a cada chamada. -->
+<style>
+:root{
+  --bg:#0E0F11; --panel:#1A1C20; --panel-2:#23252B; --line:#2C2F36; --line-2:#41454E;
+  --text:#ECEDF0; --muted:#A9ADB6; --gelo:#7CC4FF; --gelo-soft:rgba(124,196,255,.12); --ink:#0E0F11;
+  --ok:#5BE38A; --warn:#F5B544; --ruim:#FF7A7A; --f-mono:Consolas,"Cascadia Mono",ui-monospace,monospace; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.bt{min-height:44px;padding:9px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);font-weight:600;font-size:15px;cursor:pointer;text-align:center}
+.bt.p{background:var(--gelo);border-color:var(--gelo);color:var(--ink)}
+.bt.r{color:var(--ruim)}
+.bt:disabled{opacity:.5;cursor:default}
+input,select{width:100%;min-height:46px;padding:9px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel)}
+label{display:block;font-size:13px;color:var(--muted);margin-top:14px}
+label input,label select{margin-top:6px;color:var(--text);font-size:16px}
+
+#entrar{min-height:100dvh;display:grid;place-content:center;gap:16px;text-align:center;padding:24px;max-width:400px;margin:0 auto}
+#entrar h1{font-size:28px;line-height:1.2}
+#entrar p{color:var(--muted)}
+.marca{font-weight:800;letter-spacing:.34em;font-size:15px;color:var(--ok)}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
+header .wrap{display:flex;align-items:center;gap:8px}
+header h1{font-size:19px;margin-right:auto}
+main.wrap{padding-top:14px;padding-bottom:90px}
+.teste{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:12px}
+.teste p{margin-right:auto;font-size:15px}
+.teste small{display:block;color:var(--muted);font-size:13px}
+#filtros{display:flex;gap:6px;overflow-x:auto;padding:12px 2px;scrollbar-width:none}
+#filtros button{flex:none;min-height:40px;padding:6px 10px;border-radius:20px;border:1px solid var(--line-2);background:none;color:var(--muted);font-size:13px;font-weight:600}
+#filtros button[aria-pressed=true]{background:var(--gelo-soft);border-color:var(--gelo);color:var(--gelo)}
+.conta{display:block;width:100%;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:10px;cursor:pointer}
+.conta b,.conta span{display:block;overflow-wrap:anywhere}
+.conta span{font-size:14px;color:var(--muted)}
+.sit{font-weight:600}
+.conta .sit.ok,.sit.ok{color:var(--ok)} .conta .sit.warn,.sit.warn{color:var(--warn)} .conta .sit.ruim,.sit.ruim{color:var(--ruim)}
+.vazio{padding:34px 0;text-align:center;color:var(--muted)}
+
+dialog{border:1px solid var(--line-2);border-radius:18px;background:var(--bg);color:var(--text);padding:18px;width:min(600px,calc(100vw - 20px));max-width:none;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+#pergunta{width:min(420px,calc(100vw - 32px));background:var(--panel)}
+dialog h2{font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+#pergunta p{color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.topo-d{display:flex;gap:10px;align-items:flex-start}
+.topo-d h2{margin-right:auto}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:14px 0;font-size:14px}
+dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
+.acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.chave{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:13px;margin-top:10px}
+.chave code{font:700 16px/1.4 var(--f-mono);display:block}
+.chave p{font-size:14px;color:var(--muted)}
+#detalhe h3{margin:22px 0 0;font-size:16px}
+#aviso{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;inset-block-start:auto;padding:13px 16px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text)}
+#aviso.erro{border-color:var(--ruim)}
+</style>
+</head>
+<body>
+<section id="entrar">
+  <div class="marca">VEXOR</div>
+  <h1>Painel de contas</h1>
+  <p>Só a conta do administrador abre este painel.</p>
+  <button class="bt p" id="google">Entrar com o Google</button>
+  <p id="erro-entrar" role="alert"></p>
+</section>
+
+<div id="painel" hidden>
+  <header><div class="wrap">
+    <h1>Contas</h1>
+    <button class="bt" id="atualizar">Atualizar</button>
+    <button class="bt" id="sair">Sair</button>
+  </div></header>
+  <main class="wrap">
+    <div class="teste"><p>Teste de 12 horas<small id="teste-txt"></small></p><button class="bt" id="teste"></button></div>
+    <input id="busca" type="search" aria-label="Buscar conta" placeholder="Buscar nome, e-mail, @ ou chave" autocomplete="off">
+    <div id="filtros" role="group" aria-label="Situação"></div>
+    <div id="lista"></div>
+  </main>
+</div>
+
+<dialog id="detalhe"></dialog>
+<dialog id="pergunta"></dialog>
+<div id="aviso" role="status" popover="manual"></div>
+
+<script>
+(function () {
+  'use strict';
+  var URL_BASE = 'https://hgahnrhrsvmrecxeyhmo.supabase.co', PUBLICA = 'sb_publishable_5cMzLXyf2BShqraqOuixNg_MJgqG8ab';
+  var VALIDADES = [['12h', '12 horas'], ['24h', '24 horas'], ['30d', '30 dias'], ['6m', '6 meses'], ['1a', '1 ano'], ['vitalicia', 'vitalícia']];
+  var FILTROS = [['aguardando', 'Aguardando'], ['ativa', 'Ativas'], ['bloqueada', 'Bloqueadas'], ['', 'Todas']];
+  var ERROS = {
+    'nao-admin': 'Esta conta não é a do administrador.', 'conta': 'A conta mudou ou não pode ser alterada. Atualize a lista.',
+    'quantidade': 'Gere de 1 a 20 chaves por vez.', 'validade': 'Validade inválida.', 'confirmar-antes': 'Confirme a conta antes de gerar as chaves.',
+    'chave': 'Chave não encontrada ou já revogada.', 'revogada': 'Esta chave foi revogada.', 'sem-maquina': 'Esta chave não está em nenhuma máquina.',
+    'ja-vitalicia': 'Esta chave já é vitalícia.', 'nao-ativada': 'A chave ainda não foi ativada: o prazo só começa quando ela for usada.'
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var dados = { contas: [], teste_ativo: null }, filtro = 'aguardando', aberta = null, relogio;
+
+  // Tudo o que vem do banco entra como texto, nunca como HTML
+  function el(tag, props) {
+    var e = document.createElement(tag);
+    Object.assign(e, props || {});
+    for (var i = 2; i < arguments.length; i++) if (arguments[i] != null) e.append(arguments[i]);
+    return e;
+  }
+  function botao(texto, classe, fazer) { return el('button', { type: 'button', className: 'bt ' + classe, textContent: texto, onclick: fazer }); }
+  function avisar(texto, erro) {
+    var a = $('aviso');
+    a.textContent = texto; a.className = erro ? 'erro' : '';
+    if (a.matches(':popover-open')) a.hidePopover();   // reabrir poe o aviso por cima do dialogo aberto
+    a.showPopover();
+    clearTimeout(relogio); relogio = setTimeout(function () { a.hidePopover(); }, erro ? 7000 : 4000);
+  }
+
+  // ---- sessao (Google pelo Supabase, com PKCE) ----
+  function sessao() { try { return JSON.parse(localStorage.getItem('vexor.painel')); } catch (e) { return null; } }
+  function guardar(s) {
+    if (!s) return localStorage.removeItem('vexor.painel');
+    localStorage.setItem('vexor.painel', JSON.stringify({ a: s.access_token, r: s.refresh_token, fim: Date.now() + s.expires_in * 1000 }));
+  }
+  function b64(bytes) { return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  async function entrar() {
+    var v = b64(crypto.getRandomValues(new Uint8Array(32)));
+    sessionStorage.setItem('vexor.pkce', v);
+    var h = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))));
+    location.href = URL_BASE + '/auth/v1/authorize?' + new URLSearchParams({
+      provider: 'google', redirect_to: location.origin + location.pathname, code_challenge: h, code_challenge_method: 's256' });
+  }
+  async function token(tipo, corpo) {
+    var r = await fetch(URL_BASE + '/auth/v1/token?grant_type=' + tipo, {
+      method: 'POST', headers: { apikey: PUBLICA, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    if (r.ok) { guardar(await r.json()); return true; }
+    if (r.status < 500 && r.status !== 429) guardar(null);
+    return false;
+  }
+  var renovando = null;
+  function renovar() {   // o refresh token vale uma vez: chamadas juntas esperam a mesma renovacao
+    return renovando = renovando || token('refresh_token', { refresh_token: sessao().r }).finally(function () { renovando = null; });
+  }
+  async function chamar(funcao, corpo) {
+    var r;
+    try {
+      if (sessao() && sessao().fim < Date.now() + 60000) await renovar();
+      if (!sessao()) { mostrarEntrada('Sua sessão terminou. Entre de novo.'); throw new Error('Sua sessão terminou.'); }
+      r = await fetch(URL_BASE + '/rest/v1/rpc/' + funcao, {
+        method: 'POST', headers: { apikey: PUBLICA, Authorization: 'Bearer ' + sessao().a, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
+    } catch (e) { throw e instanceof TypeError ? new Error('Sem conexão com o servidor de contas.') : e; }
+    var txt = await r.text(), j = null;
+    try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
+    if (r.ok) return j;
+    if (r.status === 401 || (j && j.message === 'nao-admin')) {
+      guardar(null);
+      mostrarEntrada(r.status === 401 ? 'Sua sessão terminou. Entre de novo.' : ERROS['nao-admin']);
+    }
+    throw new Error((j && ERROS[j.message]) || 'O servidor de contas recusou (HTTP ' + r.status + ').');
+  }
+  function mostrarEntrada(texto) {
+    document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
+    dados = { contas: [], teste_ativo: null };
+    $('lista').textContent = ''; $('detalhe').textContent = '';
+    $('painel').hidden = true; $('entrar').hidden = false; $('erro-entrar').textContent = texto || '';
+  }
+
+  // ---- textos ----
+  function data(t) { return t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', '') : ''; }
+  function nomeValidade(v) { return (VALIDADES.find(function (x) { return x[0] === v; }) || ['', v])[1]; }
+  function situacao(c) {
+    if (c.situacao === 'ativa') return ['ativa', 'ok'];
+    if (c.situacao === 'bloqueada') return ['bloqueada', 'ruim'];
+    if (!c.teste_vence_em) return ['aguardando', 'warn'];
+    if (c.teste_repetido) return ['aguardando (ALERTA: repetiu o teste)', 'ruim'];
+    return [new Date(c.teste_vence_em) > new Date() ? 'aguardando (teste até ' + data(c.teste_vence_em).replace(/\/\d{4}/, '') + ')' : 'aguardando (teste terminou)', 'warn'];
+  }
+  function estado(k) {
+    if (k.revogada) return ['revogada', 'ruim'];
+    if (k.vence_em && new Date(k.vence_em) <= new Date()) return ['vencida', 'ruim'];
+    return k.pc ? ['em uso', 'ok'] : ['livre', 'warn'];
+  }
+  function textoChaves(c, chaves) {
+    var uma = chaves.length === 1;
+    return 'Olá' + (c.nome ? ', ' + c.nome : '') + '!\r\n\r\n' + (uma ? 'Sua chave' : 'Suas chaves') + ' do Vexor Optimizer:\r\n\r\n' +
+      chaves.map(function (k) { return k.codigo + ' (' + nomeValidade(k.validade) + ')\r\n'; }).join('') +
+      '\r\nComo usar: abra o Vexor Optimizer, entre na sua conta e digite a chave na tela Esta máquina ainda não foi liberada.' +
+      '\r\nCada chave libera uma máquina. O prazo começa a contar quando a chave é ativada.\r\n';
+  }
+
+  // ---- tela ----
+  async function carregar() {
+    dados = await chamar('admin_listar');
+    $('entrar').hidden = true; $('painel').hidden = false;
+    desenhar();
+  }
+  function desenhar() {
+    $('teste').textContent = dados.teste_ativo ? 'Desligar' : 'Ligar';
+    $('teste-txt').textContent = dados.teste_ativo ? 'Ligado: conta nova entra na hora' : 'Desligado: conta nova espera você';
+    var busca = $('busca').value.trim().toLowerCase().replace(/^@/, '');
+    $('filtros').replaceChildren.apply($('filtros'), FILTROS.map(function (f) {
+      var n = dados.contas.filter(function (c) { return !f[0] || c.situacao === f[0]; }).length;
+      var b = el('button', { type: 'button', textContent: f[1] + ' ' + n, onclick: function () { filtro = f[0]; desenhar(); } });
+      b.setAttribute('aria-pressed', filtro === f[0]);
+      return b;
+    }));
+    var vistas = dados.contas.filter(function (c) {   // a busca olha todas as contas, em qualquer situacao
+      if (!busca) return !filtro || c.situacao === filtro;
+      return [c.nome, c.email, c.instagram].concat(c.chaves.map(function (k) { return k.codigo; })).join(' ').toLowerCase().includes(busca);
+    });
+    $('lista').replaceChildren.apply($('lista'), vistas.map(function (c) {
+      var s = situacao(c), livres = c.chaves.filter(function (k) { return estado(k)[0] === 'livre'; }).length;
+      return el('button', { type: 'button', className: 'conta', onclick: function () { aberta = c.id; desenharDetalhe(); $('detalhe').showModal(); $('detalhe').scrollTop = 0; } },
+        el('b', { textContent: (c.nome || c.email) + (c.admin ? ' (admin)' : '') }),
+        c.nome ? el('span', { textContent: c.email }) : null,
+        el('span', { className: 'sit ' + s[1], textContent: s[0] }),
+        el('span', { textContent: (c.instagram ? '@' + c.instagram + ' · ' : '') + c.chaves.length + (c.chaves.length === 1 ? ' chave' : ' chaves') +
+          (livres ? ' (' + livres + (livres === 1 ? ' livre)' : ' livres)') : '') + ' · criada ' + data(c.criada_em) }));
+    }));
+    if (!vistas.length) $('lista').append(el('p', { className: 'vazio', textContent: busca ? 'Nenhuma conta encontrada.' : 'Nenhuma conta neste filtro.' }));
+    if ($('detalhe').open) desenharDetalhe();
+  }
+  function desenharDetalhe() {
+    var c = dados.contas.find(function (x) { return x.id === aberta; });
+    if (!c) return $('detalhe').close();
+    var s = situacao(c), livres = c.chaves.filter(function (k) { return estado(k)[0] === 'livre'; });
+    var dl = el('dl');
+    [['E-mail', c.email], ['Situação', s[0], s[1]], ['Instagram', c.instagram ? '@' + c.instagram : 'não informou'], ['Criada', data(c.criada_em)],
+      ['Último acesso', data(c.ultimo_acesso) || 'nunca'], ['Versão', c.versao_app || '-']].forEach(function (l) {
+      dl.append(el('dt', { textContent: l[0] }), el('dd', { textContent: l[1], className: l[2] ? 'sit ' + l[2] : '' }));
+    });
+    var acoes = el('div', { className: 'acoes' });
+    if (c.situacao === 'aguardando') acoes.append(botao('Confirmar conta', 'p', function () {
+      fazer(this, 'admin_confirmar', { p_conta: c.id }, 'Conta confirmada. Agora gere a chave.'); }));
+    if (c.situacao === 'ativa') acoes.append(botao('Gerar chaves', 'p', function () { gerar(this, c); }));
+    if (c.instagram) acoes.append(botao('Abrir Instagram', '', function () { window.open('https://www.instagram.com/' + encodeURIComponent(c.instagram) + '/', '_blank', 'noopener'); }));
+    if (livres.length) acoes.append(botao('Copiar mensagem', '', function () { copiar(textoChaves(c, livres)); }),
+      botao('Enviar por e-mail', '', function () {
+        location.href = 'mailto:' + encodeURIComponent(c.email).replace('%40', '@') + '?subject=' + encodeURIComponent((livres.length === 1 ? 'Sua chave' : 'Suas chaves') + ' do Vexor Optimizer') +
+          '&body=' + encodeURIComponent(textoChaves(c, livres)); }));
+    if (!c.admin) acoes.append(botao(c.situacao === 'bloqueada' ? 'Desbloquear' : 'Bloquear', c.situacao === 'bloqueada' ? '' : 'r', async function () {
+      var b = c.situacao !== 'bloqueada';
+      if (b && !await perguntar('Bloquear a conta?', c.email + ' para de entrar em todas as máquinas.', 'Bloquear')) return;
+      fazer(this, 'admin_bloquear', { p_conta: c.id, p_bloquear: b }, b ? 'Conta bloqueada.' : 'Conta desbloqueada.'); }));
+    $('detalhe').replaceChildren(
+      el('div', { className: 'topo-d' }, el('h2', { textContent: c.nome || c.email }), botao('Fechar', '', function () { $('detalhe').close(); })),
+      dl, acoes, el('h3', { textContent: 'Chaves' }));
+    if (!c.chaves.length) $('detalhe').append(el('p', { className: 'vazio', textContent: 'Nenhuma chave.' }));
+    c.chaves.forEach(function (k) { $('detalhe').append(cartaoChave(k)); });
+  }
+  function cartaoChave(k) {
+    var e = estado(k), a = el('div', { className: 'acoes' });
+    a.append(botao('Copiar', '', function () { copiar(k.codigo); }));
+    if (!k.revogada) {
+      if (k.validade !== 'vitalicia' && k.ativada_em) a.append(botao('Renovar', '', async function () {
+        var r = await perguntar('Renovar chave', k.codigo + '. O prazo conta da ativação (' + data(k.ativada_em) + ').', 'Renovar', { validade: '30d' });
+        if (r) fazer(this, 'admin_renovar', { p_codigo: k.codigo, p_validade: r.validade }, 'Chave renovada.'); }));
+      if (k.pc) a.append(botao('Liberar do PC', '', async function () {
+        if (await perguntar('Liberar a chave?', k.codigo + ' sai da máquina ' + k.pc + ' e pode ser ativada em outra. O prazo continua correndo.', 'Liberar'))
+          fazer(this, 'admin_liberar', { p_codigo: k.codigo }, 'Chave liberada. A pessoa digita a mesma chave na máquina nova.'); }));
+      a.append(botao('Revogar', 'r', async function () {
+        if (await perguntar('Revogar a chave?', k.codigo + '. A máquina perde a liberação na próxima conferência e isso não pode ser desfeito.', 'Revogar'))
+          fazer(this, 'admin_revogar', { p_codigo: k.codigo }, 'Chave revogada.'); }));
+    }
+    return el('div', { className: 'chave' }, el('code', { textContent: k.codigo }), el('p', { className: 'sit ' + e[1], textContent: e[0] }),
+      el('p', { textContent: nomeValidade(k.validade) + (k.validade === 'vitalicia' ? '' : ' · ' + (k.vence_em ? 'vence ' + data(k.vence_em) : 'o prazo começa ao ativar')) }),
+      k.pc ? el('p', { textContent: 'PC ' + k.pc + (k.pc_nome ? ' (' + k.pc_nome + ')' : '') }) : null, a);
+  }
+
+  // Confirma (e pergunta quantidade/validade quando pedido). Devolve null se cancelar.
+  function perguntar(titulo, texto, ok, campos) {
+    return new Promise(function (resolver) {
+      var d = $('pergunta'), qtd, val, resposta = null;
+      d.replaceChildren(el('h2', { textContent: titulo }), el('p', { textContent: texto }));
+      if (campos && campos.quantidade) {
+        qtd = el('input', { type: 'number', min: 1, max: 20, value: campos.quantidade, inputMode: 'numeric' });
+        d.append(el('label', { textContent: 'Quantidade (1 a 20)' }, qtd));
+      }
+      if (campos && campos.validade) {
+        val = el('select');
+        VALIDADES.forEach(function (v) { val.append(el('option', { value: v[0], textContent: v[1], selected: v[0] === campos.validade })); });
+        d.append(el('label', { textContent: 'Validade (conta da ativação)' }, val));
+      }
+      d.append(el('div', { className: 'acoes' }, botao('Cancelar', '', function () { d.close(); }), botao(ok, 'p', function () {
+        if (qtd && !(Number.isInteger(+qtd.value) && +qtd.value >= 1 && +qtd.value <= 20)) return avisar(ERROS.quantidade, true);
+        resposta = { quantidade: qtd && +qtd.value, validade: val && val.value };
+        d.close();
+      })));
+      d.onclose = function () { resolver(resposta); };
+      d.showModal();
+    });
+  }
+  async function gerar(b, c) {
+    var r = await perguntar('Gerar chaves', 'Para ' + c.email + '. Cada chave libera uma máquina.', 'Gerar', { quantidade: 1, validade: '30d' });
+    if (r) fazer(b, 'admin_gerar', { p_conta: c.id, p_quantidade: r.quantidade, p_validade: r.validade },
+      r.quantidade === 1 ? 'Chave criada. Use Copiar mensagem para mandar.' : r.quantidade + ' chaves criadas. Use Copiar mensagem para mandar.');
+  }
+  // O botao fica travado ate a resposta: dois toques nao geram duas chaves
+  async function fazer(b, funcao, corpo, ok) {
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      if (funcao) await chamar(funcao, corpo);
+      await carregar();
+      if (ok) avisar(ok);
+    } catch (e) { avisar(e.message, true); } finally { b.disabled = false; }
+  }
+  function copiar(t) { navigator.clipboard.writeText(t).then(function () { avisar('Copiado.'); }, function () { avisar('Não foi possível copiar.', true); }); }
+
+  $('google').onclick = entrar;
+  $('atualizar').onclick = function () { fazer(this, null, null, 'Lista atualizada.'); };
+  $('busca').oninput = desenhar;
+  $('teste').onclick = async function () {
+    var ligar = !dados.teste_ativo;
+    if (!ligar && !await perguntar('Desligar o teste de 12 horas?', 'Conta nova volta a esperar a sua confirmação. Quem já está testando fica até o fim.', 'Desligar')) return;
+    fazer(this, 'admin_teste', { p_ligar: ligar }, ligar ? 'Teste ligado: toda conta nova entra na hora.' : 'Teste desligado.');
+  };
+  $('sair').onclick = function () {
+    var s = sessao();
+    guardar(null); mostrarEntrada();
+    if (s) fetch(URL_BASE + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: PUBLICA, Authorization: 'Bearer ' + s.a } }).catch(function () { });
+  };
+
+  (async function () {
+    var q = new URLSearchParams(location.search), codigo = q.get('code'), verificador = sessionStorage.getItem('vexor.pkce');
+    if (location.search) history.replaceState(null, '', location.pathname);
+    try {
+      if (codigo && verificador) {
+        sessionStorage.removeItem('vexor.pkce');
+        if (!await token('pkce', { auth_code: codigo, code_verifier: verificador })) return mostrarEntrada('Não foi possível entrar com o Google. Tente de novo.');
+      } else if (q.get('error')) return mostrarEntrada('O Google não concluiu a entrada. Tente de novo.');
+      if (sessao()) await carregar();
+    } catch (e) { if (!$('erro-entrar').textContent) $('erro-entrar').textContent = e instanceof TypeError ? 'Sem conexão com o servidor de contas.' : e.message; }
+  })();
+})();
+</script>
+</body>
+</html>
