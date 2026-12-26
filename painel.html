@@ -11,90 +11,315 @@
 <!-- So a chave publica do Supabase. Quem protege e o banco: projeto\supabase\painel.sql confere o administrador a cada chamada. -->
 <style>
 :root{
-  --bg:#0E0F11; --panel:#1A1C20; --panel-2:#23252B; --line:#2C2F36; --line-2:#41454E;
-  --text:#ECEDF0; --muted:#A9ADB6; --gelo:#7CC4FF; --gelo-soft:rgba(124,196,255,.12); --ink:#0E0F11;
-  --ok:#5BE38A; --warn:#F5B544; --ruim:#FF7A7A; --f-mono:Consolas,"Cascadia Mono",ui-monospace,monospace; color-scheme:dark;
+  --bg:#0E0F11; --side:#141519; --panel:#1A1C20; --panel-2:#23252B; --line:#2C2F36; --line-2:#41454E;
+  --borda:#6B707B; --text:#ECEDF0; --muted:#A9ADB6; --faint:#8C909A;
+  --gelo:#7CC4FF; --gelo-soft:rgba(124,196,255,.12); --gelo-line:rgba(124,196,255,.45); --ink:#0E0F11;
+  --ok:#5BE38A; --warn:#F5B544; --ruim:#FF7A7A;
+  --f-mono:Consolas,"Cascadia Mono",ui-monospace,Menlo,monospace; --sai:cubic-bezier(.2,.7,.2,1); --lado:16px; color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,p{margin:0}
-button,input,select{font:inherit;color:inherit}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,dl,dd{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.bt{min-height:44px;padding:9px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);font-weight:600;font-size:15px;cursor:pointer;text-align:center}
-.bt.p{background:var(--gelo);border-color:var(--gelo);color:var(--ink)}
+h2:focus,#lista:focus{outline:none}
+::selection{background:rgba(124,196,255,.3)}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .ruim{color:var(--ruim)}
+
+/* botoes: .p principal, .r perigo discreto, .rp perigo confirmado, .s simples (sem moldura) */
+.bt{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--borda);background:transparent;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
+.bt .ic{width:18px;height:18px}
+.bt.p{background:var(--gelo);border-color:var(--gelo);color:var(--ink);font-weight:700}
+.bt.r,.bt.s{border-color:transparent;color:var(--muted)}
 .bt.r{color:var(--ruim)}
-.bt:disabled{opacity:.5;cursor:default}
-input,select{width:100%;min-height:46px;padding:9px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel)}
-label{display:block;font-size:13px;color:var(--muted);margin-top:14px}
-label input,label select{margin-top:6px;color:var(--text);font-size:16px}
+.bt.rp{background:var(--ruim);border-color:var(--ruim);color:var(--ink);font-weight:700}
+.bt:active:not(:disabled){transform:translateY(1px)}
+.bt:disabled{cursor:default;opacity:.55}
+.bt[aria-busy=true]{color:transparent;opacity:1}
+.bt[aria-busy=true]::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid var(--text);border-right-color:transparent;animation:gira .7s linear infinite}
+.bt.p[aria-busy=true]::after{border-color:var(--ink);border-right-color:transparent}
+@media (hover:hover){
+  .bt:hover:not(:disabled){background:var(--panel-2);border-color:var(--faint)}
+  .bt.r:hover:not(:disabled){background:rgba(255,122,122,.1);border-color:transparent}
+  .bt.s:hover:not(:disabled){color:var(--text);border-color:transparent}
+  .bt.p:hover:not(:disabled){background:#9AD2FF;border-color:#9AD2FF}
+  .bt.rp:hover:not(:disabled){background:#FF9696;border-color:#FF9696}
+}
 
-#entrar{min-height:100dvh;display:grid;place-content:center;gap:16px;text-align:center;padding:24px;max-width:400px;margin:0 auto}
-#entrar h1{font-size:28px;line-height:1.2}
-#entrar p{color:var(--muted)}
-.marca{font-weight:800;letter-spacing:.34em;font-size:15px;color:var(--ok)}
+/* marca */
+.logo{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:linear-gradient(145deg,#2C2F36,#17181C);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.logo svg{width:72%;height:72%}
 
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
-header .wrap{display:flex;align-items:center;gap:8px}
-header h1{font-size:19px;margin-right:auto}
-main.wrap{padding-top:14px;padding-bottom:90px}
-.teste{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:12px}
-.teste p{margin-right:auto;font-size:15px}
-.teste small{display:block;color:var(--muted);font-size:13px}
-#filtros{display:flex;gap:6px;overflow-x:auto;padding:12px 2px;scrollbar-width:none}
-#filtros button{flex:none;min-height:40px;padding:6px 10px;border-radius:20px;border:1px solid var(--line-2);background:none;color:var(--muted);font-size:13px;font-weight:600}
-#filtros button[aria-pressed=true]{background:var(--gelo-soft);border-color:var(--gelo);color:var(--gelo)}
-.conta{display:block;width:100%;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:10px;cursor:pointer}
-.conta b,.conta span{display:block;overflow-wrap:anywhere}
-.conta span{font-size:14px;color:var(--muted)}
-.sit{font-weight:600}
-.conta .sit.ok,.sit.ok{color:var(--ok)} .conta .sit.warn,.sit.warn{color:var(--warn)} .conta .sit.ruim,.sit.ruim{color:var(--ruim)}
-.vazio{padding:34px 0;text-align:center;color:var(--muted)}
+/* entrada: a mesma divisao da tela de entrada do programa */
+#entrar{min-height:100dvh;display:flex}
+.form{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:448px;margin:0 auto;padding:32px 24px calc(32px + env(safe-area-inset-bottom,0px))}
+.form .marca{display:flex;align-items:center;gap:12px;margin-bottom:36px}
+.form .logo{width:48px;height:48px;border-radius:13px}
+.marca b{display:block;font-weight:800;letter-spacing:.14em;font-size:17px;line-height:1.1}
+.marca small{display:block;margin-top:3px;font:700 10.5px var(--f-mono);letter-spacing:.42em;color:var(--muted)}
+.form h1{font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.01em}
+.form>p{margin-top:8px;color:var(--muted)}
+.form .bt{margin-top:28px;min-height:52px;border-radius:16px;font-size:16px}
+.form .bt svg{width:20px;height:20px}
+#erro-entrar:not(:empty){margin-top:16px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,122,122,.35);background:rgba(255,122,122,.08);color:var(--ruim)}
+.arte{display:none;position:relative;flex:1;margin:16px 16px 16px 0;border-radius:24px;border:1px solid var(--line);background:radial-gradient(120% 90% at 70% 20%,#23252B 0%,#17181C 45%,#0F1013 100%);place-items:center;overflow:hidden}
+.arte::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px;mask-image:radial-gradient(70% 70% at 50% 50%,#000 20%,transparent 80%)}
+.arte .logo{position:relative;width:148px;height:148px;border-radius:38px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.6),0 0 80px rgba(51,255,51,.08)}
 
-dialog{border:1px solid var(--line-2);border-radius:18px;background:var(--bg);color:var(--text);padding:18px;width:min(600px,calc(100vw - 20px));max-width:none;max-height:92dvh;overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.65)}
-#pergunta{width:min(420px,calc(100vw - 32px));background:var(--panel)}
-dialog h2{font-size:19px;line-height:1.3;overflow-wrap:anywhere}
-#pergunta p{color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
-.topo-d{display:flex;gap:10px;align-items:flex-start}
-.topo-d h2{margin-right:auto}
-dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:14px 0;font-size:14px}
-dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
-.acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
-.chave{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:13px;margin-top:10px}
-.chave code{font:700 16px/1.4 var(--f-mono);display:block}
-.chave p{font-size:14px;color:var(--muted)}
-#detalhe h3{margin:22px 0 0;font-size:16px}
-#aviso{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;inset-block-start:auto;padding:13px 16px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text)}
+/* topo */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;max-width:720px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) var(--lado) 0}
+header h1{margin-right:auto;font-size:20px;font-weight:700;letter-spacing:-.01em}
+header .bt{width:44px;padding:0}
+header .bt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header .bt+.bt{margin:0 -12px 0 -8px}
+#teste{order:9;flex:1 0 100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;border:0;background:none;text-align:left}
+#teste>span:first-child{flex:1}
+#teste small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+.trilho{flex:none;width:44px;height:26px;padding:3px;border-radius:13px;background:var(--line-2);transition:background .18s}
+.trilho::after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:var(--text);transition:transform .18s var(--sai)}
+#teste[aria-checked=true] .trilho{background:var(--gelo)}
+#teste[aria-checked=true] .trilho::after{background:var(--ink);transform:translateX(18px)}
+#teste:disabled{opacity:.55;cursor:default}
+
+/* busca e filtros ficam a mao ao rolar a lista */
+.barra{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.barra>*{max-width:720px;margin:0 auto}
+.busca{position:relative;padding:8px var(--lado) 4px}
+.busca .ic{position:absolute;left:calc(var(--lado) + 14px);top:20px;color:var(--faint);pointer-events:none}
+.busca input{width:100%;height:44px;padding:0 12px 0 44px;border-radius:12px;border:1px solid var(--borda);background:var(--panel);font-size:16px}
+.busca input::placeholder{color:var(--faint);opacity:1}
+.busca input:focus{outline:none;border-color:var(--gelo);box-shadow:0 0 0 3px rgba(124,196,255,.16)}
+#filtros{display:grid;grid-template-columns:repeat(4,1fr);padding:0 calc(var(--lado) - 4px)}
+#filtros button{position:relative;display:flex;flex-direction:column-reverse;align-items:center;min-height:56px;padding:6px 0 9px;border:0;background:none;color:var(--muted);font-size:13px;line-height:1.3}
+#filtros b{font-size:19px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
+#filtros button[aria-pressed=true],#filtros button[aria-pressed=true] b{color:var(--gelo)}
+#filtros button[aria-pressed=true]::after{content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--gelo)}
+#filtros button:focus-visible{outline-offset:-3px;border-radius:10px}
+
+/* lista: linhas, nao cartoes */
+#lista{max-width:720px;margin:0 auto;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+.achados{padding:12px var(--lado) 4px;font-size:13px;color:var(--muted)}
+.conta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;width:100%;min-height:68px;padding:11px var(--lado);border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.conta>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conta .nome{font-size:16px;font-weight:600}
+.conta .contato,.conta .quando{font-size:13px;color:var(--muted)}
+.conta .quando{text-align:right;justify-self:end}
+.conta .quando.warn{color:var(--warn)} .conta .quando.ruim{color:var(--ruim)}
+.conta .etq{justify-self:end}
+.conta .etq.ok{padding:0;background:none}
+.conta:focus-visible{outline-offset:-3px;border-radius:10px}
+.conta:active{background:var(--panel)}
+@media (hover:hover){.conta:hover{background:var(--panel)}}
+
+.etq{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:7px;font-size:12.5px;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.08);color:var(--text)}
+.etq .ic{width:14px;height:14px;stroke-width:2.2}
+.etq.ok{color:var(--ok);background:rgba(91,227,138,.1)}
+.etq.warn{color:var(--warn);background:rgba(245,181,68,.13)}
+.etq.ruim{color:var(--ruim);background:rgba(255,122,122,.12)}
+.etq.alerta{color:var(--ink);background:var(--ruim);font-weight:700}
+
+/* vazio, sem resultado e erro */
+.vazio{display:grid;justify-items:center;gap:6px;padding:56px 28px;text-align:center;color:var(--muted)}
+.vazio>.ic{width:30px;height:30px;margin-bottom:8px;color:var(--faint)}
+.vazio b{color:var(--text);font-size:16px;font-weight:600}
+.vazio .bt{margin-top:14px;color:var(--text)}
+.esq{height:69px;padding:15px var(--lado);border-bottom:1px solid var(--line)}
+.esq::before,.esq::after{content:"";display:block;height:14px;width:46%;border-radius:5px;background:var(--panel-2);animation:pulsa 1.2s ease-in-out infinite alternate}
+.esq::after{height:11px;width:68%;margin-top:10px}
+
+/* conta aberta: folha no celular, coluna da direita no computador */
+dialog{border:0;padding:0;color:var(--text);background:var(--side)}
+dialog::backdrop{background:rgba(0,0,0,.66)}
+#detalhe{--lado:20px}
+#detalhe[open]{display:flex;flex-direction:column}
+#detalhe:modal{width:100%;max-width:640px;height:calc(100dvh - 28px);max-height:none;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;animation:sobe .26s var(--sai)}
+.cabeca{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:start;padding:20px 10px 14px var(--lado);background:var(--side);border-bottom:1px solid var(--line)}
+.cabeca>*{grid-column:1}
+.cabeca h2{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.cabeca .email{margin-top:3px;color:var(--muted);overflow-wrap:anywhere}
+.cabeca .etq{justify-self:start;margin-top:10px}
+.cabeca .bt{width:44px;padding:0;grid-area:1/2;margin-top:-8px}
+.cabeca .bt .ic{width:22px;height:22px}
+.pe{position:sticky;bottom:0;z-index:1;order:3;display:flex;gap:10px;padding:12px var(--lado) calc(12px + env(safe-area-inset-bottom,0px));background:var(--side);border-top:1px solid var(--line)}
+.pe .bt{min-height:50px}
+.pe .bt:first-child{flex:1}
+.corpo{order:2;flex:1;padding:18px var(--lado) 28px}
+.recado{display:flex;gap:12px;padding:13px 14px;border-radius:12px;background:var(--panel);margin:18px var(--lado) 0}
+.recado .ic{margin-top:1px;color:var(--muted)}
+.recado b{display:block;font-weight:600}
+.recado span{color:var(--muted);font-size:14px}
+.recado.warn .ic,.recado.warn b{color:var(--warn)}
+.recado.ruim{background:rgba(255,122,122,.1);box-shadow:inset 0 0 0 1px rgba(255,122,122,.4)}
+.recado.ruim .ic,.recado.ruim b{color:var(--ruim)}
+.recado.ruim span{color:var(--text)}
+.corpo h3{font-size:16px;font-weight:700}
+.corpo h3 span{margin-left:6px;font-weight:400;color:var(--muted)}
+.ferramentas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ferramentas .bt{font-size:14px;padding:8px 13px}
+.chave{padding:16px 0 12px;border-bottom:1px solid var(--line)}
+.chave:last-child{border-bottom:0}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chave code{font:600 18px/1.4 var(--f-mono);letter-spacing:.01em}
+.chave .linha .bt{margin:-6px -12px -6px 0;padding:8px 12px;color:var(--gelo);font-size:14px}
+.chave .prazo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}
+.chave .fino{display:grid;gap:2px 16px;margin-top:6px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.chave .mexer{display:flex;gap:8px;margin-top:10px}
+.chave .mexer .bt{font-size:14px;padding:8px 13px}
+.chave .r{margin:0 -13px 0 auto;padding:8px 13px;font-size:14px}
+.chave .prazo .r{margin-block:-10px}
+.chave.morta code{color:var(--faint);text-decoration:line-through}
+.sem-chave{padding:14px 0 6px;color:var(--muted)}
+.dados{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.dados dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 18px;margin-top:12px;font-size:14px}
+.dados dt{color:var(--muted)}
+.dados dd{overflow-wrap:anywhere}
+.dados .bt{margin:20px 0 0 -16px}
+#nenhuma{display:none}
+
+/* confirmacao: perto do polegar no celular, no centro no computador */
+#pergunta{width:100%;max-width:640px;margin:auto auto 0;padding:22px 20px calc(16px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:var(--panel)}
+#pergunta[open]{animation:sobe .2s var(--sai)}
+#pergunta h2{font-size:19px;line-height:1.3;font-weight:700}
+#pergunta p{margin-top:6px;color:var(--muted);overflow-wrap:anywhere}
+#pergunta fieldset{margin:20px 0 0;padding:0;border:0}
+#pergunta legend{padding:0;font-size:14px;font-weight:600}
+#pergunta legend small{font-size:13px;font-weight:400;color:var(--muted)}
+.opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.opcoes label{position:relative;display:grid;place-items:center;min-height:48px;border-radius:12px;border:1px solid var(--borda);font-weight:600;cursor:pointer}
+.opcoes label span::first-letter{text-transform:uppercase}
+.opcoes label span{display:inline-block}
+.opcoes input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.opcoes label:has(:checked){border-color:var(--gelo);background:var(--gelo-soft);color:var(--gelo)}
+.opcoes label:has(:focus-visible){outline:2px solid var(--gelo);outline-offset:2px}
+.passos{display:grid;grid-template-columns:48px 72px 48px;gap:8px;margin-top:10px}
+.passos .bt{padding:0;min-height:48px}
+.passos input{height:48px;min-width:0;border-radius:12px;border:1px solid var(--borda);background:var(--bg);text-align:center;font-size:18px;font-weight:600;appearance:textfield;-moz-appearance:textfield}
+.passos input::-webkit-inner-spin-button{appearance:none}
+#pergunta .fim{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+#pergunta .fim .bt{min-height:50px}
+
+/* aviso logo acima do rodape no celular (nome e acao principal ficam a vista); no alto na confirmacao e no computador */
+#aviso{position:fixed;inset:auto 12px calc(90px + env(safe-area-inset-bottom,0px));width:fit-content;max-width:min(480px,calc(100vw - 24px));margin:0 auto;padding:12px 16px 12px 13px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+#pergunta #aviso{inset:calc(12px + env(safe-area-inset-top,0px)) 12px auto}
+#aviso:popover-open{display:flex;gap:10px;animation:desce .2s var(--sai)}
+#aviso .ic{color:var(--ok);margin-top:1px}
 #aviso.erro{border-color:var(--ruim)}
+#aviso.erro .ic{color:var(--ruim)}
+
+@media (max-width:359px){.pe .bt,.ferramentas .bt{padding-inline:10px}}
+
+@media (min-width:1000px){
+  :root{--lado:24px}
+  #painel{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+  .arte{display:grid}
+  .form{flex:0 0 min(560px,46%);max-width:none;padding-inline:max(40px,calc((min(560px,46vw) - 400px)/2))}
+  header{flex-wrap:nowrap;width:100%;max-width:none;gap:8px;padding:12px 16px 12px var(--lado);border-bottom:1px solid var(--line)}
+  header h1{margin-left:4px;font-size:18px}
+  header .bt{width:auto;padding:8px 14px}
+  header .bt span{position:static;width:auto;height:auto;clip-path:none}
+  header .bt+.bt{margin:0}
+  #teste{order:0;flex:none;min-height:44px;margin-right:12px;padding:0 24px 0 0;border-right:1px solid var(--line)}
+  #teste small{font-size:12.5px}
+  .duas{display:grid;grid-template-columns:clamp(380px,33vw,500px) minmax(0,1fr);min-height:0}
+  .duas>*{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+  main{border-right:1px solid var(--line)}
+  .busca{padding-top:16px}
+  .busca .ic{top:28px}
+  .conta[aria-current=true]{background:var(--gelo-soft)}
+  .conta[aria-current=true] .nome{color:var(--gelo)}
+  .direita{background:var(--side);scrollbar-gutter:stable}
+
+  #detalhe{--lado:36px;position:static;width:auto;max-width:1040px;min-height:100%;margin:0;animation:aparece .18s ease-out}
+  #detalhe .cabeca{position:static;padding:30px 24px 0 var(--lado);border:0}
+  .cabeca h2{font-size:26px}
+  .pe{position:static;order:0;padding:20px var(--lado) 26px;border:0}
+  .pe .bt,.pe .bt:first-child{flex:none;min-height:46px;padding-inline:20px}
+  .corpo{padding-top:0}
+  .chaves{border-top:1px solid var(--line);padding-top:22px}
+  .chave{padding:14px 0 10px}
+  .chave .fino{display:flex;flex-wrap:wrap}
+  .chave .mexer .bt{min-height:36px;padding:5px 12px}
+  #nenhuma{display:grid;align-content:center;height:100%;padding-bottom:12vh}
+  #nenhuma .logo{width:72px;height:72px;border-radius:20px;margin-bottom:14px}
+  #nenhuma p{max-width:340px}
+  #detalhe[open]~#nenhuma{display:none}
+
+  #aviso{inset:12px 12px auto}
+  #pergunta{width:440px;margin:auto;padding:26px;border-radius:20px;border:1px solid var(--line-2)}
+  #pergunta .fim{display:flex;justify-content:flex-end}
+  #pergunta .fim .bt{min-height:44px;min-width:120px}
+}
+@media (min-width:1240px){   /* cabem as chaves e os dados lado a lado */
+  .corpo{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto 1fr;gap:0 44px}
+  .dados{margin:0}
+}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes pulsa{to{opacity:.45}}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}}
+@keyframes desce{from{transform:translateY(-10px);opacity:0}}
+@keyframes aparece{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 40 40"><path d="M9 9h6l5 13 5-13h6L23 31h-6z" fill="#FF2BD6" opacity=".75" transform="translate(-1.6 0)"/><path d="M9 9h6l5 13 5-13h6L23 31h-6z" fill="#2BE0FF" opacity=".75" transform="translate(1.6 0)"/><path d="M9 9h6l5 13 5-13h6L23 31h-6z" fill="#33FF33"/><path d="M6 17h28v2H6zM11 23h18v1.4H11z" fill="#17181C"/></symbol>
+  <symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 5v6h-6"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-certo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4.5l8.5 15h-17zM12 10v4.5M12 17v.1"/></symbol>
+  <symbol id="i-bloqueio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2"/></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L19.5 4M16 7.5l3 3"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.4 7.6v.1"/></symbol>
+  <symbol id="i-email" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7.5l8 6 8-6"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+</svg>
+
 <section id="entrar">
-  <div class="marca">VEXOR</div>
-  <h1>Painel de contas</h1>
-  <p>Só a conta do administrador abre este painel.</p>
-  <button class="bt p" id="google">Entrar com o Google</button>
-  <p id="erro-entrar" role="alert"></p>
+  <div class="form">
+    <div class="marca"><span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span><b>VEXOR</b><small>OPTIMIZER</small></span></div>
+    <h1>Painel de contas</h1>
+    <p>Só a conta do administrador abre este painel.</p>
+    <button class="bt" id="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>Entrar com o Google</button>
+    <p id="erro-entrar" role="alert"></p>
+  </div>
+  <div class="arte" aria-hidden="true"><span class="logo"><svg><use href="#i-logo"/></svg></span></div>
 </section>
 
 <div id="painel" hidden>
-  <header><div class="wrap">
+  <header>
+    <span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
     <h1>Contas</h1>
-    <button class="bt" id="atualizar">Atualizar</button>
-    <button class="bt" id="sair">Sair</button>
-  </div></header>
-  <main class="wrap">
-    <div class="teste"><p>Teste de 12 horas<small id="teste-txt"></small></p><button class="bt" id="teste"></button></div>
-    <input id="busca" type="search" aria-label="Buscar conta" placeholder="Buscar nome, e-mail, @ ou chave" autocomplete="off">
-    <div id="filtros" role="group" aria-label="Situação"></div>
-    <div id="lista"></div>
-  </main>
+    <button id="teste" role="switch" aria-checked="false"><span>Teste de 12 horas<small id="teste-txt"></small></span><span class="trilho"></span></button>
+    <button class="bt s" id="atualizar" title="Atualizar"><svg class="ic" aria-hidden="true"><use href="#i-atualizar"/></svg><span>Atualizar</span></button>
+    <button class="bt s" id="sair" title="Sair"><svg class="ic" aria-hidden="true"><use href="#i-sair"/></svg><span>Sair</span></button>
+  </header>
+  <div class="duas">
+    <main>
+      <div class="barra">
+        <div class="busca"><svg class="ic" aria-hidden="true"><use href="#i-buscar"/></svg><input id="busca" type="search" aria-label="Buscar conta" placeholder="Nome, e-mail, @ ou chave" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
+        <div id="filtros" role="group" aria-label="Situação"></div>
+      </div>
+      <div id="lista" tabindex="-1"></div>
+    </main>
+    <div class="direita">
+      <dialog id="detalhe" aria-labelledby="titulo"></dialog>
+      <div id="nenhuma" class="vazio"><span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><b>Nenhuma conta aberta</b><p>Escolha uma conta na lista para confirmar, gerar chaves ou copiar a mensagem do cliente.</p></div>
+    </div>
+  </div>
 </div>
 
-<dialog id="detalhe"></dialog>
-<dialog id="pergunta"></dialog>
+<dialog id="pergunta" aria-labelledby="pergunta-titulo"></dialog>
 <div id="aviso" role="status" popover="manual"></div>
 
 <script>
@@ -110,7 +335,9 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
     'ja-vitalicia': 'Esta chave já é vitalícia.', 'nao-ativada': 'A chave ainda não foi ativada: o prazo só começa quando ela for usada.'
   };
   var $ = function (id) { return document.getElementById(id); };
-  var dados = { contas: [], teste_ativo: null }, filtro = 'aguardando', aberta = null, relogio;
+  var dados = { contas: [], teste_ativo: null }, filtro = 'aguardando', aberta = null, gravando = false, pedido = 0, relogio, digitando;
+  var aviso = $('aviso');
+  var pc = matchMedia('(min-width:1000px)');
 
   // Tudo o que vem do banco entra como texto, nunca como HTML
   function el(tag, props) {
@@ -119,10 +346,17 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
     for (var i = 2; i < arguments.length; i++) if (arguments[i] != null) e.append(arguments[i]);
     return e;
   }
-  function botao(texto, classe, fazer) { return el('button', { type: 'button', className: 'bt ' + classe, textContent: texto, onclick: fazer }); }
+  function icone(nome) {
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), u = document.createElementNS(ns, 'use');
+    s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + nome);
+    s.append(u);
+    return s;
+  }
+  function botao(texto, classe, fazer, ic) { return el('button', { type: 'button', className: 'bt ' + classe, onclick: fazer }, ic ? icone(ic) : null, texto); }
   function avisar(texto, erro) {
-    var a = $('aviso');
-    a.textContent = texto; a.className = erro ? 'erro' : '';
+    var a = aviso, onde = Array.from(document.querySelectorAll('dialog:modal')).pop() || document.body;
+    if (a.parentNode !== onde) onde.append(a);   // fora do dialogo aberto o leitor de tela nao ouve
+    a.replaceChildren(icone(erro ? 'alerta' : 'certo'), el('span', { textContent: texto })); a.className = erro ? 'erro' : '';
     if (a.matches(':popover-open')) a.hidePopover();   // reabrir poe o aviso por cima do dialogo aberto
     a.showPopover();
     clearTimeout(relogio); relogio = setTimeout(function () { a.hidePopover(); }, erro ? 7000 : 4000);
@@ -144,8 +378,10 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
   }
   async function token(tipo, corpo) {
     var r = await fetch(URL_BASE + '/auth/v1/token?grant_type=' + tipo, {
-      method: 'POST', headers: { apikey: PUBLICA, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
-    if (r.ok) { guardar(await r.json()); return true; }
+      method: 'POST', signal: AbortSignal.timeout(20000), headers: { apikey: PUBLICA, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    var novo = r.ok ? await r.json() : null;
+    if (tipo === 'refresh_token' && (!sessao() || sessao().r !== corpo.refresh_token)) return false;   // saiu enquanto renovava
+    if (novo) { guardar(novo); return true; }
     if (r.status < 500 && r.status !== 429) guardar(null);
     return false;
   }
@@ -153,44 +389,75 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
   function renovar() {   // o refresh token vale uma vez: chamadas juntas esperam a mesma renovacao
     return renovando = renovando || token('refresh_token', { refresh_token: sessao().r }).finally(function () { renovando = null; });
   }
+  function semRede(e) { return e instanceof TypeError || e.name === 'TimeoutError'; }
+  // duvida = o servidor pode ter gravado mesmo sem a resposta chegar
+  function falha(texto, duvida) { return Object.assign(new Error(texto), { duvida: duvida }); }
   async function chamar(funcao, corpo) {
-    var r;
+    var r, txt, j = null;
     try {
       if (sessao() && sessao().fim < Date.now() + 60000) await renovar();
       if (!sessao()) { mostrarEntrada('Sua sessão terminou. Entre de novo.'); throw new Error('Sua sessão terminou.'); }
       r = await fetch(URL_BASE + '/rest/v1/rpc/' + funcao, {
-        method: 'POST', headers: { apikey: PUBLICA, Authorization: 'Bearer ' + sessao().a, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
-    } catch (e) { throw e instanceof TypeError ? new Error('Sem conexão com o servidor de contas.') : e; }
-    var txt = await r.text(), j = null;
+        method: 'POST', signal: AbortSignal.timeout(20000), headers: { apikey: PUBLICA, Authorization: 'Bearer ' + sessao().a, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
+      txt = await r.text();
+    } catch (e) { throw semRede(e) ? falha('Sem conexão com o servidor de contas.', true) : e; }
     try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
     if (r.ok) return j;
     if (r.status === 401 || (j && j.message === 'nao-admin')) {
       guardar(null);
       mostrarEntrada(r.status === 401 ? 'Sua sessão terminou. Entre de novo.' : ERROS['nao-admin']);
     }
-    throw new Error((j && ERROS[j.message]) || 'O servidor de contas recusou (HTTP ' + r.status + ').');
+    throw falha((j && ERROS[j.message]) || 'O servidor de contas recusou (HTTP ' + r.status + ').', r.status >= 500);
   }
   function mostrarEntrada(texto) {
     document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
     dados = { contas: [], teste_ativo: null };
-    $('lista').textContent = ''; $('detalhe').textContent = '';
+    $('busca').value = ''; $('lista').textContent = ''; $('detalhe').textContent = ''; $('pergunta').textContent = '';
     $('painel').hidden = true; $('entrar').hidden = false; $('erro-entrar').textContent = texto || '';
   }
 
   // ---- textos ----
   function data(t) { return t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', '') : ''; }
   function nomeValidade(v) { return (VALIDADES.find(function (x) { return x[0] === v; }) || ['', v])[1]; }
-  function situacao(c) {
-    if (c.situacao === 'ativa') return ['ativa', 'ok'];
-    if (c.situacao === 'bloqueada') return ['bloqueada', 'ruim'];
-    if (!c.teste_vence_em) return ['aguardando', 'warn'];
-    if (c.teste_repetido) return ['aguardando (ALERTA: repetiu o teste)', 'ruim'];
-    return [new Date(c.teste_vence_em) > new Date() ? 'aguardando (teste até ' + data(c.teste_vence_em).replace(/\/\d{4}/, '') + ')' : 'aguardando (teste terminou)', 'warn'];
+  function duracao(ms) {   // sempre para baixo: "faltam 8 h" nunca promete mais do que resta
+    var h = Math.abs(ms) / 36e5, d = Math.floor(h / 24), m = Math.floor(d / 30);
+    if (h < 1) return Math.max(1, Math.floor(h * 60)) + ' min';
+    return d < 2 ? Math.floor(h) + ' h' : d < 60 ? d + ' dias' : m + ' meses';
   }
-  function estado(k) {
-    if (k.revogada) return ['revogada', 'ruim'];
-    if (k.vence_em && new Date(k.vence_em) <= new Date()) return ['vencida', 'ruim'];
-    return k.pc ? ['em uso', 'ok'] : ['livre', 'warn'];
+  function falta(t) { return new Date(t) - Date.now(); }
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+  function situacao(c) {   // etiqueta, cor, icone e o tempo que importa na lista
+    if (c.situacao === 'ativa') return ['Ativa', 'ok', 'certo'].concat(resumoChaves(c));
+    if (c.situacao === 'bloqueada') return ['Bloqueada', 'ruim', 'bloqueio', ''];
+    if (!c.teste_vence_em) return ['Aguardando', 'warn', 'relogio', 'criada há ' + duracao(falta(c.criada_em))];
+    var resta = falta(c.teste_vence_em), quando = (resta > 0 ? 'faltam ' : 'há ') + duracao(resta);
+    if (c.teste_repetido) return ['Repetiu o teste', 'alerta', 'alerta', 'criada há ' + duracao(falta(c.criada_em))];
+    return resta > 0 ? ['Em teste', '', 'relogio', quando] : ['Teste terminou', 'warn', 'relogio', quando];
+  }
+  function resumoChaves(c) {
+    if (c.admin) return ['administrador'];
+    var de = function (e) { return c.chaves.filter(function (k) { return estado(k)[0] === e; }); }, uso = de('Em uso'), livres = de('Livre').length;
+    if (uso.some(function (k) { return !k.vence_em; })) return ['chave vitalícia'];
+    if (uso.length) {
+      var resta = Math.max.apply(null, uso.map(function (k) { return falta(k.vence_em); }));
+      return ['vence em ' + duracao(resta), resta < 3 * 864e5 ? 'warn' : ''];
+    }
+    if (livres) return [plural(livres, 'chave livre', 'chaves livres')];
+    return de('Vencida').length ? ['chave vencida', 'ruim'] : ['sem chave', 'warn'];
+  }
+  function recado(c) {   // o que o dono precisa saber antes de agir: cor, icone, titulo, detalhe
+    if (c.situacao === 'bloqueada') return ['ruim', 'bloqueio', 'Conta bloqueada', 'Não entra em nenhuma máquina até você desbloquear.'];
+    if (c.situacao !== 'aguardando') return null;
+    if (c.teste_repetido) return ['ruim', 'alerta', 'Alerta: repetiu o teste', 'O computador desta pessoa já usou o teste de 12 horas com outra conta.'];
+    if (!c.teste_vence_em) return ['warn', 'relogio', 'Esperando a sua confirmação', 'Criada há ' + duracao(falta(c.criada_em)) + ', sem teste. Só entra depois que você confirmar.'];
+    var resta = falta(c.teste_vence_em);
+    return resta > 0 ? ['', 'relogio', 'Teste: faltam ' + duracao(resta), 'Termina em ' + data(c.teste_vence_em) + '.'] :
+      ['warn', 'relogio', 'O teste terminou há ' + duracao(resta), 'Terminou em ' + data(c.teste_vence_em) + '. Só volta a entrar depois que você confirmar e gerar a chave.'];
+  }
+  function estado(k) {   // etiqueta, cor e a ordem na conta aberta
+    if (k.revogada) return ['Revogada', '', 3];
+    if (k.vence_em && new Date(k.vence_em) <= new Date()) return ['Vencida', 'ruim', 2];
+    return k.pc ? ['Em uso', 'ok', 1] : ['Livre', '', 0];
   }
   function textoChaves(c, chaves) {
     var uma = chaves.length === 1;
@@ -199,70 +466,135 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
       '\r\nComo usar: abra o Vexor Optimizer, entre na sua conta e digite a chave na tela Esta máquina ainda não foi liberada.' +
       '\r\nCada chave libera uma máquina. O prazo começa a contar quando a chave é ativada.\r\n';
   }
-
   // ---- tela ----
+  function abrirPainel() { $('entrar').hidden = true; $('painel').hidden = false; }
+  function esperar() {   // sem os dados, ligar/desligar o teste nao sabe o que fazer: fica travado
+    abrirPainel(); $('teste').disabled = true; $('lista').ariaBusy = 'true';
+    $('lista').replaceChildren.apply($('lista'), Array.from({ length: 7 }, function () { return el('div', { className: 'esq' }); }));
+  }
+  function vazio(ic, titulo, texto, acao) { return el('div', { className: 'vazio' }, icone(ic), el('b', { textContent: titulo }), texto ? el('p', { textContent: texto }) : null, acao); }
   async function carregar() {
-    dados = await chamar('admin_listar');
-    $('entrar').hidden = true; $('painel').hidden = false;
+    var n = ++pedido, novo = await chamar('admin_listar');
+    if (!sessao()) throw new Error('Sua sessão terminou.');   // saiu com o pedido a caminho
+    if (n !== pedido) return;   // resposta antiga nao cobre a nova
+    dados = novo;
+    abrirPainel();
     desenhar();
   }
+  async function primeiraCarga() {
+    esperar();
+    try { await carregar(); } catch (e) {
+      if (!sessao()) return;   // ja voltou para a entrada, com o motivo
+      $('lista').replaceChildren(vazio('alerta', 'A lista não abriu', e.message, botao('Tentar de novo', '', primeiraCarga)));
+    } finally { $('lista').ariaBusy = 'false'; }
+  }
+  FILTROS.forEach(function (f) {
+    $('filtros').append(el('button', { type: 'button', onclick: function () { filtro = f[0]; $('busca').value = ''; desenhar(); } }, f[1] + ' ', el('b', { textContent: '–' })));
+  });
   function desenhar() {
-    $('teste').textContent = dados.teste_ativo ? 'Desligar' : 'Ligar';
+    if (dados.teste_ativo === null) return;   // carregando ou com erro: nao ha o que mostrar
+    var focada = document.activeElement.dataset.id;
+    $('teste').disabled = false; $('teste').ariaChecked = String(!!dados.teste_ativo);
     $('teste-txt').textContent = dados.teste_ativo ? 'Ligado: conta nova entra na hora' : 'Desligado: conta nova espera você';
     var busca = $('busca').value.trim().toLowerCase().replace(/^@/, '');
-    $('filtros').replaceChildren.apply($('filtros'), FILTROS.map(function (f) {
-      var n = dados.contas.filter(function (c) { return !f[0] || c.situacao === f[0]; }).length;
-      var b = el('button', { type: 'button', textContent: f[1] + ' ' + n, onclick: function () { filtro = f[0]; desenhar(); } });
-      b.setAttribute('aria-pressed', filtro === f[0]);
-      return b;
-    }));
+    FILTROS.forEach(function (f, i) {
+      var b = $('filtros').children[i];
+      b.lastChild.textContent = dados.contas.filter(function (c) { return !f[0] || c.situacao === f[0]; }).length;
+      b.ariaPressed = String(!busca && filtro === f[0]);
+    });
     var vistas = dados.contas.filter(function (c) {   // a busca olha todas as contas, em qualquer situacao
       if (!busca) return !filtro || c.situacao === filtro;
       return [c.nome, c.email, c.instagram].concat(c.chaves.map(function (k) { return k.codigo; })).join(' ').toLowerCase().includes(busca);
     });
     $('lista').replaceChildren.apply($('lista'), vistas.map(function (c) {
-      var s = situacao(c), livres = c.chaves.filter(function (k) { return estado(k)[0] === 'livre'; }).length;
-      return el('button', { type: 'button', className: 'conta', onclick: function () { aberta = c.id; desenharDetalhe(); $('detalhe').showModal(); $('detalhe').scrollTop = 0; } },
-        el('b', { textContent: (c.nome || c.email) + (c.admin ? ' (admin)' : '') }),
-        c.nome ? el('span', { textContent: c.email }) : null,
-        el('span', { className: 'sit ' + s[1], textContent: s[0] }),
-        el('span', { textContent: (c.instagram ? '@' + c.instagram + ' · ' : '') + c.chaves.length + (c.chaves.length === 1 ? ' chave' : ' chaves') +
-          (livres ? ' (' + livres + (livres === 1 ? ' livre)' : ' livres)') : '') + ' · criada ' + data(c.criada_em) }));
+      var s = situacao(c), arroba = c.instagram ? '@' + c.instagram : '';
+      var b = el('button', { type: 'button', className: 'conta', onclick: function () { abrir(c.id); } },
+        el('span', { className: 'nome', textContent: c.nome || c.email }), etiqueta(s[0], s[1], s[2]),
+        el('span', { className: 'contato', textContent: [arroba, c.nome ? c.email : ''].filter(Boolean).join(' · ') || 'sem nome' }),
+        el('span', { className: 'quando ' + (s[4] || ''), textContent: s[3] }));
+      b.dataset.id = c.id;
+      return b;
     }));
-    if (!vistas.length) $('lista').append(el('p', { className: 'vazio', textContent: busca ? 'Nenhuma conta encontrada.' : 'Nenhuma conta neste filtro.' }));
+    if (busca && vistas.length) $('lista').prepend(el('p', { className: 'achados', textContent: plural(vistas.length, 'conta encontrada', 'contas encontradas') + ' em todas as situações' }));
+    if (!vistas.length) $('lista').append(busca ?
+      vazio('buscar', 'Nenhuma conta encontrada', 'A busca olha nome, e-mail, Instagram e código da chave.', botao('Limpar busca', '', function () { $('busca').value = ''; desenhar(); $('busca').focus(); })) :
+      filtro === 'aguardando' ? vazio('certo', 'Ninguém aguardando', 'Conta nova aparece aqui para você confirmar.') : vazio('buscar', 'Nenhuma conta nesta situação'));
+    marcar();
+    if (focada) focarLinha(focada);
     if ($('detalhe').open) desenharDetalhe();
   }
+  function etiqueta(texto, cor, ic) { return el('span', { className: 'etq ' + cor }, ic ? icone(ic) : null, texto); }
+  function focarLinha(id) { (document.querySelector('.conta[data-id="' + CSS.escape(id) + '"]') || $('lista')).focus({ preventScroll: true }); }
+  function marcar() {
+    document.querySelectorAll('.conta').forEach(function (b) { b.ariaCurrent = String(b.dataset.id === aberta); });
+  }
+  function abrir(id) {
+    aberta = id;
+    desenharDetalhe(); mostrarDetalhe(); marcar();
+    $('detalhe').scrollTop = 0; $('detalhe').parentNode.scrollTop = 0;
+  }
+  function mostrarDetalhe() {   // folha por cima no celular; no computador fica ao lado, sem tomar o foco da lista
+    var d = $('detalhe');
+    if (d.open) return;
+    if (pc.matches) d.setAttribute('open', ''); else d.showModal();
+  }
+  pc.onchange = function () { if ($('pergunta').open) $('pergunta').close(); if ($('detalhe').open) { $('detalhe').close(); mostrarDetalhe(); } };
+  $('detalhe').onclose = function () {
+    if (this.open) return;
+    var id = aberta;
+    aberta = null; marcar();
+    if (id && document.activeElement === document.body) focarLinha(id);
+  };
+  document.onkeydown = function (e) {   // no celular o proprio dialogo ja fecha com Escape
+    if (e.key === 'Escape' && $('detalhe').open && e.target !== $('busca') && !document.querySelector('dialog:modal')) $('detalhe').close();
+  };
+
   function desenharDetalhe() {
     var c = dados.contas.find(function (x) { return x.id === aberta; });
     if (!c) return $('detalhe').close();
-    var s = situacao(c), livres = c.chaves.filter(function (k) { return estado(k)[0] === 'livre'; });
-    var dl = el('dl');
-    [['E-mail', c.email], ['Situação', s[0], s[1]], ['Instagram', c.instagram ? '@' + c.instagram : 'não informou'], ['Criada', data(c.criada_em)],
-      ['Último acesso', data(c.ultimo_acesso) || 'nunca'], ['Versão', c.versao_app || '-']].forEach(function (l) {
-      dl.append(el('dt', { textContent: l[0] }), el('dd', { textContent: l[1], className: l[2] ? 'sit ' + l[2] : '' }));
-    });
-    var acoes = el('div', { className: 'acoes' });
-    if (c.situacao === 'aguardando') acoes.append(botao('Confirmar conta', 'p', function () {
-      fazer(this, 'admin_confirmar', { p_conta: c.id }, 'Conta confirmada. Agora gere a chave.'); }));
-    if (c.situacao === 'ativa') acoes.append(botao('Gerar chaves', 'p', function () { gerar(this, c); }));
-    if (c.instagram) acoes.append(botao('Abrir Instagram', '', function () { window.open('https://www.instagram.com/' + encodeURIComponent(c.instagram) + '/', '_blank', 'noopener'); }));
-    if (livres.length) acoes.append(botao('Copiar mensagem', '', function () { copiar(textoChaves(c, livres)); }),
-      botao('Enviar por e-mail', '', function () {
+    var s = situacao(c), r = recado(c), livres = c.chaves.filter(function (k) { return estado(k)[0] === 'Livre'; });
+    var pe = el('div', { className: 'pe' }), extra = el('div', { className: 'ferramentas' });
+    var mensagem = function (classe) { return botao('Copiar mensagem', classe, function () { copiar(textoChaves(c, livres), 'Mensagem copiada. É só colar na conversa.'); }, 'copiar'); };
+    var gerarBt = function (classe) { return botao('Gerar chaves', classe, function () { gerar(this, c); }, 'chave'); };
+
+    // o rodape leva so o proximo passo: confirmar, gerar, copiar a mensagem
+    if (c.situacao === 'aguardando') pe.append(botao('Confirmar conta', 'p', function () {
+      fazer(this, 'admin_confirmar', { p_conta: c.id }, 'Conta confirmada. Agora gere a chave.'); }, 'certo'));
+    if (c.situacao === 'ativa') pe.append(livres.length ? mensagem('p') : gerarBt('p'));
+    if (c.situacao === 'bloqueada') pe.append(botao('Desbloquear', '', function () {
+      fazer(this, 'admin_bloquear', { p_conta: c.id, p_bloquear: false }, 'Conta desbloqueada.'); }));
+    if (c.instagram) pe.append(el('button', { type: 'button', className: 'bt', ariaLabel: 'Abrir Instagram',
+      onclick: function () { window.open('https://www.instagram.com/' + encodeURIComponent(c.instagram) + '/', '_blank', 'noopener'); } }, icone('instagram'), 'Instagram'));
+
+    if (livres.length) {
+      if (c.situacao === 'ativa') extra.append(gerarBt('')); else extra.append(mensagem(''));
+      extra.append(botao('Enviar por e-mail', '', function () {
         location.href = 'mailto:' + encodeURIComponent(c.email).replace('%40', '@') + '?subject=' + encodeURIComponent((livres.length === 1 ? 'Sua chave' : 'Suas chaves') + ' do Vexor Optimizer') +
-          '&body=' + encodeURIComponent(textoChaves(c, livres)); }));
-    if (!c.admin) acoes.append(botao(c.situacao === 'bloqueada' ? 'Desbloquear' : 'Bloquear', c.situacao === 'bloqueada' ? '' : 'r', async function () {
-      var b = c.situacao !== 'bloqueada';
-      if (b && !await perguntar('Bloquear a conta?', c.email + ' para de entrar em todas as máquinas.', 'Bloquear')) return;
-      fazer(this, 'admin_bloquear', { p_conta: c.id, p_bloquear: b }, b ? 'Conta bloqueada.' : 'Conta desbloqueada.'); }));
+          '&body=' + encodeURIComponent(textoChaves(c, livres)); }, 'email'));
+    }
+    var chaves = el('section', { className: 'chaves' }, el('h3', {}, 'Chaves', c.chaves.length ? el('span', { textContent: c.chaves.length }) : null), livres.length ? extra : null);
+    if (!c.chaves.length) chaves.append(el('p', { className: 'sem-chave', textContent: c.situacao === 'aguardando' ? 'Nenhuma chave. Confirme a conta para poder gerar.' : 'Nenhuma chave ainda.' }));
+    c.chaves.slice().sort(function (a, b) { return estado(a)[2] - estado(b)[2]; }).forEach(function (k) { chaves.append(linhaChave(k)); });
+
+    var dl = el('dl');
+    [['Instagram', c.instagram ? '@' + c.instagram : 'não informou'], ['Criada', data(c.criada_em)],
+      ['Último acesso', data(c.ultimo_acesso) || 'nunca'], ['Versão', c.versao_app || '-']].forEach(function (l) {
+      dl.append(el('dt', { textContent: l[0] }), el('dd', { textContent: l[1] }));
+    });
+    var info = el('section', { className: 'dados' }, el('h3', { textContent: 'Dados da conta' }), dl);
+    if (!c.admin && c.situacao !== 'bloqueada') info.append(botao('Bloquear conta', 'r', async function () {
+      if (await perguntar('Bloquear a conta?', c.email + ' para de entrar em todas as máquinas.', 'Bloquear', null, 'rp'))
+        fazer(this, 'admin_bloquear', { p_conta: c.id, p_bloquear: true }, 'Conta bloqueada.'); }, 'bloqueio'));
+
     $('detalhe').replaceChildren(
-      el('div', { className: 'topo-d' }, el('h2', { textContent: c.nome || c.email }), botao('Fechar', '', function () { $('detalhe').close(); })),
-      dl, acoes, el('h3', { textContent: 'Chaves' }));
-    if (!c.chaves.length) $('detalhe').append(el('p', { className: 'vazio', textContent: 'Nenhuma chave.' }));
-    c.chaves.forEach(function (k) { $('detalhe').append(cartaoChave(k)); });
+      el('div', { className: 'cabeca' }, el('h2', { id: 'titulo', tabIndex: -1, textContent: c.nome || c.email }),
+        el('button', { type: 'button', className: 'bt s', title: 'Fechar', onclick: function () { $('detalhe').close(); } }, icone('fechar'), el('span', { className: 'so-leitor', textContent: 'Fechar' })),
+        c.nome ? el('p', { className: 'email', textContent: c.email }) : null, r ? null : etiqueta(s[0], s[1], s[2])),
+      r ? el('div', { className: 'recado ' + r[0] }, icone(r[1]), el('div', {}, el('b', { textContent: r[2] }), el('span', { textContent: r[3] }))) : '',
+      pe, el('div', { className: 'corpo' }, chaves, info));
   }
-  function cartaoChave(k) {
-    var e = estado(k), a = el('div', { className: 'acoes' });
-    a.append(botao('Copiar', '', function () { copiar(k.codigo); }));
+  function linhaChave(k) {
+    var e = estado(k), a = el('div', { className: 'mexer' });
     if (!k.revogada) {
       if (k.validade !== 'vitalicia' && k.ativada_em) a.append(botao('Renovar', '', async function () {
         var r = await perguntar('Renovar chave', k.codigo + '. O prazo conta da ativação (' + data(k.ativada_em) + ').', 'Renovar', { validade: '30d' });
@@ -271,33 +603,48 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
         if (await perguntar('Liberar a chave?', k.codigo + ' sai da máquina ' + k.pc + ' e pode ser ativada em outra. O prazo continua correndo.', 'Liberar'))
           fazer(this, 'admin_liberar', { p_codigo: k.codigo }, 'Chave liberada. A pessoa digita a mesma chave na máquina nova.'); }));
       a.append(botao('Revogar', 'r', async function () {
-        if (await perguntar('Revogar a chave?', k.codigo + '. A máquina perde a liberação na próxima conferência e isso não pode ser desfeito.', 'Revogar'))
+        if (await perguntar('Revogar a chave?', k.codigo + '. A máquina perde a liberação na próxima conferência e isso não pode ser desfeito.', 'Revogar', null, 'rp'))
           fazer(this, 'admin_revogar', { p_codigo: k.codigo }, 'Chave revogada.'); }));
     }
-    return el('div', { className: 'chave' }, el('code', { textContent: k.codigo }), el('p', { className: 'sit ' + e[1], textContent: e[0] }),
-      el('p', { textContent: nomeValidade(k.validade) + (k.validade === 'vitalicia' ? '' : ' · ' + (k.vence_em ? 'vence ' + data(k.vence_em) : 'o prazo começa ao ativar')) }),
-      k.pc ? el('p', { textContent: 'PC ' + k.pc + (k.pc_nome ? ' (' + k.pc_nome + ')' : '') }) : null, a);
+    a.childNodes.forEach(function (b) { b.ariaLabel = b.textContent + ' ' + k.codigo; });
+    var resta = k.vence_em ? falta(k.vence_em) : 0;
+    var prazo = k.validade === 'vitalicia' ? 'Vitalícia' : nomeValidade(k.validade) +
+      (k.revogada ? '' : !k.vence_em ? ' após ativar' : resta > 0 ? ', vence em ' + duracao(resta) : ', venceu há ' + duracao(resta));
+    var fino = [k.vence_em ? (k.revogada ? 'Prazo até ' : resta > 0 ? 'Vence ' : 'Venceu ') + data(k.vence_em) : '', k.pc ? 'PC ' + k.pc + (k.pc_nome ? ' (' + k.pc_nome + ')' : '') : ''].filter(Boolean);
+    return el('div', { className: 'chave' + (k.revogada ? ' morta' : '') },
+      el('div', { className: 'linha' }, el('code', { textContent: k.codigo }), k.revogada ? null : botao('Copiar', 's', function () { copiar(k.codigo, 'Chave copiada.'); }, 'copiar')),
+      el('div', { className: 'prazo' }, etiqueta(e[0], e[1]), prazo, a.childElementCount === 1 ? a.firstChild : null),
+      fino.length ? el.apply(null, ['p', { className: 'fino' }].concat(fino.map(function (t) { return el('span', { textContent: t }); }))) : null, a.childElementCount ? a : null);
   }
 
   // Confirma (e pergunta quantidade/validade quando pedido). Devolve null se cancelar.
-  function perguntar(titulo, texto, ok, campos) {
+  function perguntar(titulo, texto, ok, campos, classe) {
     return new Promise(function (resolver) {
       var d = $('pergunta'), qtd, val, resposta = null;
-      d.replaceChildren(el('h2', { textContent: titulo }), el('p', { textContent: texto }));
-      if (campos && campos.quantidade) {
-        qtd = el('input', { type: 'number', min: 1, max: 20, value: campos.quantidade, inputMode: 'numeric' });
-        d.append(el('label', { textContent: 'Quantidade (1 a 20)' }, qtd));
-      }
+      d.replaceChildren(el('h2', { id: 'pergunta-titulo', textContent: titulo }), el('p', { textContent: texto }));
       if (campos && campos.validade) {
-        val = el('select');
-        VALIDADES.forEach(function (v) { val.append(el('option', { value: v[0], textContent: v[1], selected: v[0] === campos.validade })); });
-        d.append(el('label', { textContent: 'Validade (conta da ativação)' }, val));
+        val = el('div', { className: 'opcoes' });
+        VALIDADES.forEach(function (v) {
+          val.append(el('label', {}, el('input', { type: 'radio', name: 'validade', value: v[0], checked: v[0] === campos.validade, autofocus: v[0] === campos.validade }), el('span', { textContent: v[1] })));
+        });
+        d.append(el('fieldset', {}, el('legend', {}, 'Validade ', el('small', { textContent: 'conta da ativação' })), val));
       }
-      d.append(el('div', { className: 'acoes' }, botao('Cancelar', '', function () { d.close(); }), botao(ok, 'p', function () {
+      if (campos && campos.quantidade) {
+        qtd = el('input', { type: 'number', min: 1, max: 20, value: campos.quantidade, inputMode: 'numeric', ariaLabel: 'Quantidade' });
+        var passo = function (n, ic, nome) {
+          return el('button', { type: 'button', className: 'bt', ariaLabel: nome, onclick: function () { qtd.value = Math.min(20, Math.max(1, (+qtd.value || 1) + n)); } }, icone(ic));
+        };
+        d.append(el('fieldset', {}, el('legend', {}, 'Quantidade ', el('small', { textContent: 'de 1 a 20' })),
+          el('div', { className: 'passos' }, passo(-1, 'menos', 'Uma a menos'), qtd, passo(1, 'mais', 'Uma a mais'))));
+      }
+      var sim = botao(ok, classe || 'p', function () {
         if (qtd && !(Number.isInteger(+qtd.value) && +qtd.value >= 1 && +qtd.value <= 20)) return avisar(ERROS.quantidade, true);
-        resposta = { quantidade: qtd && +qtd.value, validade: val && val.value };
+        resposta = { quantidade: qtd && +qtd.value, validade: val && val.querySelector(':checked').value };
         d.close();
-      })));
+      });
+      sim.disabled = true;   // no celular ele nasce embaixo do dedo: o segundo toque de um toque duplo confirmaria sozinho
+      setTimeout(function () { sim.disabled = false; }, 700);
+      d.append(el('div', { className: 'fim' }, botao('Cancelar', '', function () { d.close(); }), sim));
       d.onclose = function () { resolver(resposta); };
       d.showModal();
     });
@@ -305,23 +652,34 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
   async function gerar(b, c) {
     var r = await perguntar('Gerar chaves', 'Para ' + c.email + '. Cada chave libera uma máquina.', 'Gerar', { quantidade: 1, validade: '30d' });
     if (r) fazer(b, 'admin_gerar', { p_conta: c.id, p_quantidade: r.quantidade, p_validade: r.validade },
-      r.quantidade === 1 ? 'Chave criada. Use Copiar mensagem para mandar.' : r.quantidade + ' chaves criadas. Use Copiar mensagem para mandar.');
+      r.quantidade === 1 ? 'Chave criada.' : r.quantidade + ' chaves criadas.');
   }
-  // O botao fica travado ate a resposta: dois toques nao geram duas chaves
+  // O botao fica travado ate a resposta, e uma gravacao por vez: dois toques nao geram duas chaves
   async function fazer(b, funcao, corpo, ok) {
     if (b.disabled) return;
-    b.disabled = true;
+    if (gravando) return avisar('Espere a ação anterior terminar.', true);
+    var feito = false;
+    gravando = b.disabled = true; b.ariaBusy = 'true';
     try {
-      if (funcao) await chamar(funcao, corpo);
+      if (funcao) { await chamar(funcao, corpo); feito = true; }
       await carregar();
-      if (ok) avisar(ok);
-    } catch (e) { avisar(e.message, true); } finally { b.disabled = false; }
+      avisar(ok);
+    } catch (e) {   // sem sessao, a tela de entrada ja diz o motivo
+      if (sessao()) avisar(feito ? 'Feito, mas a lista não atualizou. Toque em Atualizar antes de repetir.' :
+        e.message + (funcao && e.duvida ? ' Toque em Atualizar e confira antes de repetir.' : ''), true);
+    } finally { gravando = b.disabled = false; b.ariaBusy = 'false'; }
+    if (document.activeElement !== document.body) return;
+    if (b.isConnected) b.focus({ preventScroll: true });
+    else if ($('detalhe').open) $('titulo').focus({ preventScroll: true });   // o botao usado foi redesenhado
   }
-  function copiar(t) { navigator.clipboard.writeText(t).then(function () { avisar('Copiado.'); }, function () { avisar('Não foi possível copiar.', true); }); }
+  function copiar(t, ok) { navigator.clipboard.writeText(t).then(function () { avisar(ok); }, function () { avisar('Não foi possível copiar.', true); }); }
 
   $('google').onclick = entrar;
   $('atualizar').onclick = function () { fazer(this, null, null, 'Lista atualizada.'); };
-  $('busca').oninput = desenhar;
+  $('busca').oninput = function () { clearTimeout(digitando); digitando = setTimeout(desenhar, 150); };
+  document.onvisibilitychange = function () {   // de volta a aba: "faltam 8 h" pode ter envelhecido
+    if (!document.hidden && sessao() && dados.teste_ativo !== null && !gravando && !$('pergunta').open) carregar().catch(function () { });
+  };
   $('teste').onclick = async function () {
     var ligar = !dados.teste_ativo;
     if (!ligar && !await perguntar('Desligar o teste de 12 horas?', 'Conta nova volta a esperar a sua confirmação. Quem já está testando fica até o fim.', 'Desligar')) return;
@@ -336,13 +694,14 @@ dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
   (async function () {
     var q = new URLSearchParams(location.search), codigo = q.get('code'), verificador = sessionStorage.getItem('vexor.pkce');
     if (location.search) history.replaceState(null, '', location.pathname);
+    if ((codigo && verificador) || sessao()) esperar();
     try {
       if (codigo && verificador) {
         sessionStorage.removeItem('vexor.pkce');
         if (!await token('pkce', { auth_code: codigo, code_verifier: verificador })) return mostrarEntrada('Não foi possível entrar com o Google. Tente de novo.');
       } else if (q.get('error')) return mostrarEntrada('O Google não concluiu a entrada. Tente de novo.');
-      if (sessao()) await carregar();
-    } catch (e) { if (!$('erro-entrar').textContent) $('erro-entrar').textContent = e instanceof TypeError ? 'Sem conexão com o servidor de contas.' : e.message; }
+      if (sessao()) await primeiraCarga();
+    } catch (e) { mostrarEntrada(semRede(e) ? 'Sem conexão com o servidor de contas.' : e.message); }
   })();
 })();
 </script>
