@@ -94,7 +94,7 @@ header .bt+.bt{margin:0 -12px 0 -8px}
 .busca input{width:100%;height:44px;padding:0 12px 0 44px;border-radius:12px;border:1px solid var(--borda);background:var(--panel);font-size:16px}
 .busca input::placeholder{color:var(--faint);opacity:1}
 .busca input:focus{outline:none;border-color:var(--gelo);box-shadow:0 0 0 3px rgba(124,196,255,.16)}
-#filtros{display:grid;grid-template-columns:repeat(4,1fr);padding:0 calc(var(--lado) - 4px)}
+#filtros{display:grid;grid-template-columns:repeat(5,auto);padding:0 calc(var(--lado) - 4px)}
 #filtros button{position:relative;display:flex;flex-direction:column-reverse;align-items:center;min-height:56px;padding:6px 0 9px;border:0;background:none;color:var(--muted);font-size:13px;line-height:1.3}
 #filtros b{font-size:19px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
 #filtros button[aria-pressed=true],#filtros button[aria-pressed=true] b{color:var(--gelo)}
@@ -327,7 +327,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   'use strict';
   var URL_BASE = 'https://hgahnrhrsvmrecxeyhmo.supabase.co', PUBLICA = 'sb_publishable_5cMzLXyf2BShqraqOuixNg_MJgqG8ab';
   var VALIDADES = [['12h', '12 horas'], ['24h', '24 horas'], ['30d', '30 dias'], ['6m', '6 meses'], ['1a', '1 ano'], ['vitalicia', 'vitalícia']];
-  var FILTROS = [['aguardando', 'Aguardando'], ['ativa', 'Ativas'], ['bloqueada', 'Bloqueadas'], ['', 'Todas']];
+  var FILTROS = [['aguardando', 'Aguardando'], ['teste', 'Em teste'], ['ativa', 'Ativas'], ['bloqueada', 'Bloqueadas'], ['', 'Todas']];
   var ERROS = {
     'nao-admin': 'Esta conta não é a do administrador.', 'conta': 'A conta mudou ou não pode ser alterada. Atualize a lista.',
     'quantidade': 'Gere de 1 a 20 chaves por vez.', 'validade': 'Validade inválida.', 'confirmar-antes': 'Confirme a conta antes de gerar as chaves.',
@@ -426,6 +426,8 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   }
   function falta(t) { return new Date(t) - Date.now(); }
   function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+  function emTeste(c) { return c.situacao === 'aguardando' && !c.teste_repetido && !!c.teste_vence_em && falta(c.teste_vence_em) > 0; }
+  function aba(c) { return emTeste(c) ? 'teste' : c.situacao; }   // o teste terminou: volta para Aguardando
   function situacao(c) {   // etiqueta, cor, icone e o tempo que importa na lista
     if (c.situacao === 'ativa') return ['Ativa', 'ok', 'certo'].concat(resumoChaves(c));
     if (c.situacao === 'bloqueada') return ['Bloqueada', 'ruim', 'bloqueio', ''];
@@ -499,11 +501,11 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     var busca = $('busca').value.trim().toLowerCase().replace(/^@/, '');
     FILTROS.forEach(function (f, i) {
       var b = $('filtros').children[i];
-      b.lastChild.textContent = dados.contas.filter(function (c) { return !f[0] || c.situacao === f[0]; }).length;
+      b.lastChild.textContent = dados.contas.filter(function (c) { return !f[0] || aba(c) === f[0]; }).length;
       b.ariaPressed = String(!busca && filtro === f[0]);
     });
     var vistas = dados.contas.filter(function (c) {   // a busca olha todas as contas, em qualquer situacao
-      if (!busca) return !filtro || c.situacao === filtro;
+      if (!busca) return !filtro || aba(c) === filtro;
       return [c.nome, c.email, c.instagram].concat(c.chaves.map(function (k) { return k.codigo; })).join(' ').toLowerCase().includes(busca);
     });
     $('lista').replaceChildren.apply($('lista'), vistas.map(function (c) {
@@ -518,7 +520,8 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     if (busca && vistas.length) $('lista').prepend(el('p', { className: 'achados', textContent: plural(vistas.length, 'conta encontrada', 'contas encontradas') + ' em todas as situações' }));
     if (!vistas.length) $('lista').append(busca ?
       vazio('buscar', 'Nenhuma conta encontrada', 'A busca olha nome, e-mail, Instagram e código da chave.', botao('Limpar busca', '', function () { $('busca').value = ''; desenhar(); $('busca').focus(); })) :
-      filtro === 'aguardando' ? vazio('certo', 'Ninguém aguardando', 'Conta nova aparece aqui para você confirmar.') : vazio('buscar', 'Nenhuma conta nesta situação'));
+      filtro === 'aguardando' ? vazio('certo', 'Ninguém aguardando', 'Quem terminou o teste, ou entrou sem ele, aparece aqui para você liberar.') :
+      filtro === 'teste' ? vazio('relogio', 'Ninguém em teste', 'Quando o teste termina, a conta vai para Aguardando.') : vazio('buscar', 'Nenhuma conta nesta situação'));
     marcar();
     if (focada) focarLinha(focada);
     if ($('detalhe').open) desenharDetalhe();
