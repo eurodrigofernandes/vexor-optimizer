@@ -95,6 +95,19 @@ img{display:block;max-width:100%;height:auto}
 .fim-seg b{color:var(--warn)}
 
 /* conta */
+.quadros{margin-top:42px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.quadro{display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0,rgba(124,196,255,.13),transparent 70%),var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 24px 24px}
+.quadro .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--gelo-line);color:var(--gelo);box-shadow:0 0 34px rgba(124,196,255,.2);margin-bottom:22px}
+.quadro .ic svg{width:26px;height:26px}
+.quadro h3{margin-top:12px;font-size:27px;font-weight:800;line-height:1.14;text-wrap:balance}.quadro h3 em{font-style:normal;color:var(--gelo)}
+.quadro>p{margin-top:12px;color:var(--muted);font-size:15px}
+.quadro ul,.quadro ol{list-style:none;margin:20px 0;padding:0;display:grid;gap:9px;counter-reset:q}
+.quadro li{position:relative;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 46px;font-size:14.5px;line-height:1.45}
+.quadro li::before{position:absolute;left:14px;top:11px;width:20px;text-align:center;color:var(--gelo);font-weight:800;content:"\2713"}
+.quadro ol li{counter-increment:q}.quadro ol li::before{content:counter(q)}
+.quadro .nota{margin-top:auto;background:var(--gelo-soft);border:1px solid var(--gelo-line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5;color:var(--muted)}
+.quadro .nota b{display:block;color:var(--text);font-size:15px;margin-bottom:3px}
+#conta{border-top:1px solid var(--line)}
 .conta{margin-top:42px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
 .lista{margin:0;padding:0;list-style:none;counter-reset:c;display:grid;gap:14px}
 .lista li{counter-increment:c;position:relative;padding:18px 20px 18px 66px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
@@ -135,7 +148,7 @@ footer a{color:var(--muted)}footer .dir{margin-left:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 
 @media (max-width:980px){
-  .dest,.dest.inv,.conta,.baixar{grid-template-columns:1fr}
+  .dest,.dest.inv,.conta,.baixar,.quadros{grid-template-columns:1fr}
   .dest.inv .dest-txt{order:0}
   .passos{grid-template-columns:repeat(2,1fr)}
   .menu{display:none}.topo .bt{margin-left:auto}
@@ -355,6 +368,24 @@ footer a{color:var(--muted)}footer .dir{margin-left:auto}
     <div class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span><h3>Ponto de restauração e Desfazer</h3><p>Antes de otimizar, o Vexor cria um ponto de restauração. Cada ajuste guarda a reversão, e o Histórico desfaz de uma vez.</p></div>
     <div class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Seus dados ficam no seu PC</h3><p>O resultado da varredura não é enviado para ninguém. À conta vão o e-mail, o nome, a licença, o código e o nome do PC e quais menus você abre. <a href="privacidade.html">Política de Privacidade</a>.</p></div>
     <div class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></span><h3>Anticheat fora do alcance</h3><p>O Vexor não mexe em anticheat, Secure Boot nem TPM. Esses itens aparecem só como aviso.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="confianca"><div class="wrap">
+  <div class="cab reveal"><div class="eyebrow">Antes de instalar</div><h2>O que você precisa saber para instalar tranquilo.</h2></div>
+  <div class="quadros">
+    <article class="quadro reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div class="eyebrow">Programa limpo</div><h3>Sem vírus e <em>sem surpresa.</em></h3>
+      <p>Antes de cada ajuste, o Vexor mostra o que vai mudar no seu PC.</p>
+      <ul><li>Sem vírus, adware ou minerador</li><li>Ponto de restauração antes de otimizar</li><li>Reversão guardada em cada ajuste</li></ul>
+      <div class="nota"><b>Mudou de ideia?</b>Desfaça os ajustes no menu Histórico. Só os arquivos apagados pela limpeza não voltam.</div></article>
+    <article class="quadro reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg></span><div class="eyebrow">Aviso do Windows</div><h3>O Windows avisou? <em>É esperado.</em></h3>
+      <p>O instalador ainda não tem assinatura digital, e o Windows alerta sobre programas que ele não conhece. Se você baixou por este site, siga assim:</p>
+      <ol><li>Clique em <b>Mais informações</b></li><li>Depois, em <b>Executar assim mesmo</b></li></ol>
+      <div class="nota"><b>Quer ter certeza?</b>Compare o código SHA-256 do arquivo com o da <a href="https://github.com/eurodrigofernandes/vexor-optimizer#readme">página do download</a>.</div></article>
+    <article class="quadro reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div class="eyebrow">Privacidade</div><h3>O diagnóstico fica <em>no seu PC.</em></h3>
+      <p>Programas, jogos, peças e a nota do PC não são enviados para nós.</p>
+      <ul><li>Não vendemos os seus dados</li><li>Não vemos a sua senha</li><li>Não recebemos os dados do seu cartão</li></ul>
+      <div class="nota"><b>O que a conta guarda</b>E-mail, nome, Instagram (se você informar), licença, compra, código e nome do PC e os menus que você abre. <a href="privacidade.html">Ver a política</a>.</div></article>
   </div>
 </div></section>
 
