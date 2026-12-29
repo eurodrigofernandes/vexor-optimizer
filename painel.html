@@ -29,7 +29,7 @@ h2:focus,#lista:focus{outline:none}
 ::selection{background:rgba(124,196,255,.3)}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ok{color:var(--ok)} .warn{color:var(--warn)} .ruim{color:var(--ruim)}
+.ok{color:var(--ok)} .pend{color:var(--warn)} .crit{color:var(--ruim)}
 
 /* botoes: .p principal, .r perigo discreto, .rp perigo confirmado, .s simples (sem moldura) */
 .bt{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--borda);background:transparent;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
@@ -77,14 +77,20 @@ header h1{margin-right:auto;font-size:20px;font-weight:700;letter-spacing:-.01em
 header .bt{width:44px;padding:0}
 header .bt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 header .bt+.bt{margin:0 -12px 0 -8px}
-#teste{order:9;flex:1 0 100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;border:0;background:none;text-align:left}
+#vendas{order:9;flex:1 0 100%;padding:0 14px;margin:8px 0 2px;justify-content:flex-start;border-color:rgba(245,181,68,.5);color:var(--warn)}
+#vendas span{position:static;width:auto;height:auto;clip-path:none}
+
+/* teste antigo e ordem: fora da barra que fica presa ao rolar */
+#teste{display:flex;align-items:center;gap:12px;width:100%;max-width:720px;min-height:52px;margin:0 auto calc(24px + env(safe-area-inset-bottom,0px));padding:10px var(--lado);border:0;background:none;color:var(--muted);text-align:left}
 #teste>span:first-child{flex:1}
-#teste small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+#teste small{display:block;font-size:13px;line-height:1.35}
 .trilho{flex:none;width:44px;height:26px;padding:3px;border-radius:13px;background:var(--line-2);transition:background .18s}
 .trilho::after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:var(--text);transition:transform .18s var(--sai)}
 #teste[aria-checked=true] .trilho{background:var(--gelo)}
 #teste[aria-checked=true] .trilho::after{background:var(--ink);transform:translateX(18px)}
 #teste:disabled{opacity:.55;cursor:default}
+.ordem{display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:720px;margin:0 auto;padding:4px var(--lado) 0;font-size:13px;color:var(--muted)}
+.ordem select{font:inherit;min-height:44px;padding:0 4px;border:0;background:var(--bg);color:var(--text)}
 
 /* busca e filtros ficam a mao ao rolar a lista */
 .barra{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -94,8 +100,8 @@ header .bt+.bt{margin:0 -12px 0 -8px}
 .busca input{width:100%;height:44px;padding:0 12px 0 44px;border-radius:12px;border:1px solid var(--borda);background:var(--panel);font-size:16px}
 .busca input::placeholder{color:var(--faint);opacity:1}
 .busca input:focus{outline:none;border-color:var(--gelo);box-shadow:0 0 0 3px rgba(124,196,255,.16)}
-#filtros{display:grid;grid-template-columns:repeat(5,auto);padding:0 calc(var(--lado) - 4px)}
-#filtros button{position:relative;display:flex;flex-direction:column-reverse;align-items:center;min-height:56px;padding:6px 0 9px;border:0;background:none;color:var(--muted);font-size:13px;line-height:1.3}
+#filtros{display:grid;grid-template-columns:repeat(6,auto);overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--lado) - 4px)}
+#filtros button{position:relative;display:flex;flex-direction:column-reverse;align-items:center;min-height:56px;padding:6px 0 9px;border:0;background:none;color:var(--muted);font-size:12.5px;line-height:1.3;white-space:nowrap}
 #filtros b{font-size:19px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
 #filtros button[aria-pressed=true],#filtros button[aria-pressed=true] b{color:var(--gelo)}
 #filtros button[aria-pressed=true]::after{content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--gelo)}
@@ -109,7 +115,7 @@ header .bt+.bt{margin:0 -12px 0 -8px}
 .conta .nome{font-size:16px;font-weight:600}
 .conta .contato,.conta .quando{font-size:13px;color:var(--muted)}
 .conta .quando{text-align:right;justify-self:end}
-.conta .quando.warn{color:var(--warn)} .conta .quando.ruim{color:var(--ruim)}
+.conta .quando.pend{color:var(--warn)} .conta .quando.crit{color:var(--ruim)}
 .conta .etq{justify-self:end}
 .conta .etq.ok{padding:0;background:none}
 .conta:focus-visible{outline-offset:-3px;border-radius:10px}
@@ -119,8 +125,8 @@ header .bt+.bt{margin:0 -12px 0 -8px}
 .etq{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:7px;font-size:12.5px;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.08);color:var(--text)}
 .etq .ic{width:14px;height:14px;stroke-width:2.2}
 .etq.ok{color:var(--ok);background:rgba(91,227,138,.1)}
-.etq.warn{color:var(--warn);background:rgba(245,181,68,.13)}
-.etq.ruim{color:var(--ruim);background:rgba(255,122,122,.12)}
+.etq.pend{color:var(--warn);background:rgba(245,181,68,.13)}
+.etq.crit{color:var(--ruim);background:rgba(255,122,122,.12)}
 .etq.alerta{color:var(--ink);background:var(--ruim);font-weight:700}
 
 /* vazio, sem resultado e erro */
@@ -153,10 +159,10 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 .recado .ic{margin-top:1px;color:var(--muted)}
 .recado b{display:block;font-weight:600}
 .recado span{color:var(--muted);font-size:14px}
-.recado.warn .ic,.recado.warn b{color:var(--warn)}
-.recado.ruim{background:rgba(255,122,122,.1);box-shadow:inset 0 0 0 1px rgba(255,122,122,.4)}
-.recado.ruim .ic,.recado.ruim b{color:var(--ruim)}
-.recado.ruim span{color:var(--text)}
+.recado.pend .ic,.recado.pend b{color:var(--warn)}
+.recado.crit{background:rgba(255,122,122,.1);box-shadow:inset 0 0 0 1px rgba(255,122,122,.4)}
+.recado.crit .ic,.recado.crit b{color:var(--ruim)}
+.recado.crit span{color:var(--text)}
 .corpo h3{font-size:16px;font-weight:700}
 .corpo h3 span{margin-left:6px;font-weight:400;color:var(--muted)}
 .ferramentas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -173,12 +179,32 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 .chave .r{margin:0 -13px 0 auto;padding:8px 13px;font-size:14px}
 .chave .prazo .r{margin-block:-10px}
 .chave.morta code{color:var(--faint);text-decoration:line-through}
-.sem-chave{padding:14px 0 6px;color:var(--muted)}
+.sem-chave{padding:10px 0 6px;color:var(--muted)}
+.contato-bt{display:flex;flex-wrap:wrap;gap:0 4px;margin:4px 0 0 -10px}
+.cabeca .contato-bt .bt{width:auto;grid-area:auto;margin:0;padding:8px 10px;font-size:14px;color:var(--gelo)}
+.cabeca .contato-bt .bt .ic{width:18px;height:18px}
+.resumo{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:18px var(--lado) 0;border-radius:12px;overflow:hidden;background:var(--line)}
+.resumo div{min-width:0;padding:11px 14px;background:var(--panel)}
+.resumo dt{font-size:13px;color:var(--muted)}
+.resumo dd{font-weight:600;overflow-wrap:anywhere}
+.resumo small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.barrinha{height:5px;margin-top:9px;border-radius:3px;background:var(--panel-2);overflow:hidden}
+.barrinha i{display:block;height:100%;border-radius:3px;background:var(--gelo)}
+.barrinha.pend i{background:var(--warn)} .barrinha.crit i{background:var(--ruim)}
+.corpo section+section{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.hist{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.hist li{display:grid;grid-template-columns:122px minmax(0,1fr);gap:10px;padding:5px 0}
+.hist time{color:var(--muted);font-variant-numeric:tabular-nums}
+.hist small{display:block;font:12.5px var(--f-mono);color:var(--muted)}
+.usos{margin-top:10px;font-size:14px}
+.usos div:not(.barrinha){display:grid;grid-template-columns:minmax(0,1fr) 84px 30px;align-items:center;gap:10px;padding:4px 0}
+.usos .barrinha{margin:0}
+.usos b{text-align:right;font-variant-numeric:tabular-nums}
 .dados{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
 .dados dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 18px;margin-top:12px;font-size:14px}
 .dados dt{color:var(--muted)}
 .dados dd{overflow-wrap:anywhere}
-.dados .bt{margin:20px 0 0 -16px}
+.perigo .bt{margin:-8px 0 0 -16px}
 #nenhuma{display:none}
 
 /* confirmacao: perto do polegar no celular, no centro no computador */
@@ -186,13 +212,20 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 #pergunta[open]{animation:sobe .2s var(--sai)}
 #pergunta h2{font-size:19px;line-height:1.3;font-weight:700}
 #pergunta p{margin-top:6px;color:var(--muted);overflow-wrap:anywhere}
+#pergunta pre{max-height:38dvh;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg);font:14px/1.5 inherit;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
+#pergunta .fim .bt:nth-child(3){grid-column:1/-1}
+#pergunta{max-height:calc(100dvh - 28px);overflow:auto}
+.opcoes small{display:block;font-size:12px;font-weight:400;color:var(--muted);text-align:center}
+.venda{margin-top:12px;padding:13px 14px;border-radius:12px;background:var(--panel)}
+.venda b{display:block;overflow-wrap:anywhere}
+.venda .bt{margin-top:10px}
 #pergunta fieldset{margin:20px 0 0;padding:0;border:0}
 #pergunta legend{padding:0;font-size:14px;font-weight:600}
 #pergunta legend small{font-size:13px;font-weight:400;color:var(--muted)}
 .opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .opcoes label{position:relative;display:grid;place-items:center;min-height:48px;border-radius:12px;border:1px solid var(--borda);font-weight:600;cursor:pointer}
 .opcoes label span::first-letter{text-transform:uppercase}
-.opcoes label span{display:inline-block}
+.opcoes label span{display:inline-block;text-align:center}
 .opcoes input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .opcoes label:has(:checked){border-color:var(--gelo);background:var(--gelo-soft);color:var(--gelo)}
 .opcoes label:has(:focus-visible){outline:2px solid var(--gelo);outline-offset:2px}
@@ -238,8 +271,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   header .bt{width:auto;padding:8px 14px}
   header .bt span{position:static;width:auto;height:auto;clip-path:none}
   header .bt+.bt{margin:0}
-  #teste{order:0;flex:none;min-height:44px;margin-right:12px;padding:0 24px 0 0;border-right:1px solid var(--line)}
-  #teste small{font-size:12.5px}
+  #vendas{order:0;flex:none;margin:0 8px 0 0;padding:8px 14px}
   .duas{display:grid;grid-template-columns:clamp(380px,33vw,500px) minmax(0,1fr);min-height:0}
   .duas>*{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
   main{border-right:1px solid var(--line)}
@@ -252,10 +284,12 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   #detalhe{--lado:36px;position:static;width:auto;max-width:1040px;min-height:100%;margin:0;animation:aparece .18s ease-out}
   #detalhe .cabeca{position:static;padding:30px 24px 0 var(--lado);border:0}
   .cabeca h2{font-size:26px}
-  .pe{position:static;order:0;padding:20px var(--lado) 26px;border:0}
+  .pe{position:static;order:0;padding:16px var(--lado) 6px;border:0}
   .pe .bt,.pe .bt:first-child{flex:none;min-height:46px;padding-inline:20px}
   .corpo{padding-top:0}
   .chaves{border-top:1px solid var(--line);padding-top:22px}
+  .resumo{grid-template-columns:repeat(4,1fr);margin:16px var(--lado) 26px}
+  .recado{margin:18px var(--lado) 0}
   .chave{padding:14px 0 10px}
   .chave .fino{display:flex;flex-wrap:wrap}
   .chave .mexer .bt{min-height:36px;padding:5px 12px}
@@ -272,8 +306,9 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   #pergunta .fim .bt{min-height:44px;min-width:120px}
 }
 @media (min-width:1240px){   /* cabem as chaves e os dados lado a lado */
-  .corpo{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto 1fr;gap:0 44px}
-  .dados{margin:0}
+  .corpo{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto 1fr auto auto;gap:0 44px}
+  .chaves{grid-area:1/1/3} .historico{grid-area:3/1} .perigo{grid-area:4/1} .dados{grid-area:1/2} .uso-conta{grid-area:2/2/5}
+  .corpo .dados:not(.uso-conta){margin:0}
 }
 @keyframes gira{to{transform:rotate(360deg)}}
 @keyframes pulsa{to{opacity:.45}}
@@ -293,6 +328,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4.5l8.5 15h-17zM12 10v4.5M12 17v.1"/></symbol>
   <symbol id="i-bloqueio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2"/></symbol>
+  <symbol id="i-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1-4 3.5-5.5 7-5.5s6 1.5 7 5.5"/></symbol>
   <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L19.5 4M16 7.5l3 3"/></symbol>
   <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
   <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.4 7.6v.1"/></symbol>
@@ -317,8 +353,8 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 <div id="painel" hidden>
   <header>
     <span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
-    <h1>Contas</h1>
-    <button id="teste" role="switch" aria-checked="false"><span>Teste de 12 horas (só até a 1.58)<small id="teste-txt"></small></span><span class="trilho"></span></button>
+    <h1>Gerenciar contas</h1>
+    <button class="bt" id="vendas" hidden></button>
     <button class="bt s" id="ver-uso" title="Uso"><svg class="ic" aria-hidden="true"><use href="#i-uso"/></svg><span>Uso</span></button>
     <button class="bt s" id="atualizar" title="Atualizar"><svg class="ic" aria-hidden="true"><use href="#i-atualizar"/></svg><span>Atualizar</span></button>
     <button class="bt s" id="sair" title="Sair"><svg class="ic" aria-hidden="true"><use href="#i-sair"/></svg><span>Sair</span></button>
@@ -326,14 +362,18 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   <div class="duas">
     <main>
       <div class="barra">
-        <div class="busca"><svg class="ic" aria-hidden="true"><use href="#i-buscar"/></svg><input id="busca" type="search" aria-label="Buscar conta" placeholder="Nome, e-mail, @ ou chave" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
+        <div class="busca"><svg class="ic" aria-hidden="true"><use href="#i-buscar"/></svg><input id="busca" type="search" aria-label="Buscar conta" placeholder="Nome, e-mail, @, chave ou PC" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
         <div id="filtros" role="group" aria-label="Situação"></div>
       </div>
+      <label class="ordem">Ordem <select id="ordem">
+        <option value="atencao">Atenção primeiro</option><option value="vence">Vence antes</option><option value="criada">Criadas por último</option><option value="acesso">Acesso mais recente</option><option value="nome">Nome, de A a Z</option>
+      </select></label>
       <div id="lista" tabindex="-1"></div>
+      <button id="teste" role="switch" aria-checked="false"><span>Teste de 12 horas<small>Só vale até a versão 1.58</small></span><span class="trilho"></span></button>
     </main>
     <div class="direita">
       <dialog id="detalhe" aria-labelledby="titulo"></dialog>
-      <div id="nenhuma" class="vazio"><span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><b>Nenhuma conta aberta</b><p>Escolha uma conta na lista para confirmar, gerar chaves ou copiar a mensagem do cliente.</p></div>
+      <div id="nenhuma" class="vazio"><span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><b>Nenhuma conta aberta</b><p>Escolha uma conta na lista para ver o plano, o prazo e o que fazer.</p></div>
     </div>
   </div>
 </div>
@@ -346,17 +386,18 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 (function () {
   'use strict';
   var URL_BASE = 'https://hgahnrhrsvmrecxeyhmo.supabase.co', PUBLICA = 'sb_publishable_5cMzLXyf2BShqraqOuixNg_MJgqG8ab';
-  var VALIDADES = [['12h', '12 horas'], ['24h', '24 horas'], ['30d', '30 dias'], ['6m', '6 meses'], ['1a', '1 ano'], ['vitalicia', 'vitalícia']];
-  var FILTROS = [['', 'Todas'], ['ativa', 'Ativas'], ['vencida', 'Vencidas'], ['semchave', 'Sem chave'], ['bloqueada', 'Bloqueadas']];
   var MENUS = { otimizacoes: 'Otimização no Windows', debloat: 'Debloat', saude: 'Saúde do PC', acao: 'Precisa de ação', ok: 'Já otimizado', turbo: 'Modo Turbo', limpeza: 'Limpeza', programas: 'Otimização de Apps', inicializacao: 'Apps de Inicialização', essenciais: 'Apps Essenciais', desinstalar: 'Desinstalar Apps', correcoes: 'Correções', seguranca: 'Segurança', backup: 'Backup e Histórico', atalhos: 'Atalhos do Windows', deus: 'Modo Deus', fundo: 'Plano de fundo', internet: 'Rede e Conexão', disco: 'Disco e interrupções', mapa: 'Mapa do disco', drivers: 'Atualizações', desempenho: 'Desempenho', sensores: 'Sensores', hardware: 'Hardware', comparar: 'Comparar peças', upgrade: 'Dicas de Upgrade', monitor: 'Monitor', overlay: 'Overlay em Jogos', lcd: 'LCD', testes: 'Central de testes', benchmark: 'Benchmark', mira: 'Centro de Mira', treino: 'Treino de Mira', mouse: 'Mouse', rgb: 'RGB', saturacao: 'Saturação no Jogo', ping: 'Ping e rota', fans: 'Fans', nvidia: 'Otimização no NVIDIA', adrenaline: 'Otimização no Adrenaline (AMD)', bios: 'Otimização da BIOS', exportar: 'Exportar' };
+  // [id do plano, nome e preco, link da Hotmart]: os mesmos de contas\hotmart.json (o t_licenca_sql confere)
+  var PLANOS = [['30d', '30 dias', 'R$ 19,90', 'https://pay.hotmart.com/W109251625U?off=7oh8id6x'], ['6m', '6 meses', 'R$ 49,90', 'https://pay.hotmart.com/W109251625U?off=fwh8056b'], ['1a', '1 ano', 'R$ 99,90', 'https://pay.hotmart.com/W109251625U?off=vi3nax7q']];
+  var SUPORTE = 'suporte.vexoroptimizer@gmail.com';
   var ERROS = {
     'nao-admin': 'Esta conta não é a do administrador.', 'conta': 'A conta mudou ou não pode ser alterada. Atualize a lista.',
     'quantidade': 'Gere de 1 a 20 chaves por vez.', 'validade': 'Validade inválida.', 'confirmar-antes': 'Confirme a conta antes de gerar as chaves.',
-    'chave': 'Chave não encontrada ou já revogada.', 'revogada': 'Esta chave foi revogada.', 'sem-maquina': 'Esta chave não está em nenhuma máquina.',
+    'chave': 'Chave não encontrada ou já revogada.', 'venda': 'Esta venda já foi entregue ou cancelada. Toque em Atualizar.', 'revogada': 'Esta chave foi revogada.', 'sem-maquina': 'Esta chave não está em nenhuma máquina.',
     'ja-vitalicia': 'Esta chave já é vitalícia.', 'nao-ativada': 'A chave ainda não foi ativada: o prazo só começa quando ela for usada.'
   };
   var $ = function (id) { return document.getElementById(id); };
-  var dados = { contas: [], teste_ativo: null }, filtro = '', aberta = null, gravando = false, pedido = 0, relogio, digitando;
+  var dados = { contas: [], teste_ativo: null }, filtro = 'todas', det = {}, aberta = null, gravando = false, pedido = 0, relogio, digitando;
   var aviso = $('aviso');
   var pc = matchMedia('(min-width:1000px)');
 
@@ -433,69 +474,114 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   function mostrarEntrada(texto) {
     document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
     dados = { contas: [], teste_ativo: null };
+    det = {}; $('vendas').hidden = true;
     $('busca').value = ''; $('lista').textContent = ''; $('uso').textContent = ''; $('detalhe').textContent = ''; $('pergunta').textContent = '';
     $('painel').hidden = true; $('entrar').hidden = false; $('erro-entrar').textContent = texto || '';
   }
 
+  // ---- regras: as mesmas linhas do Gerenciar contas do programa (app\contas.html); o t_licenca_sql confere ----
+const H = 36e5, D = 24 * H;
+const VAL = { '12h': '12 horas', '24h': '24 horas', '30d': '30 dias', '6m': '6 meses', '1a': '1 ano', vitalicia: 'Vital\u00edcia' };
+// mesma conta do AdminLicencas.Renovar: o prazo sai da data de ativacao
+function vencimento(desde, v) {
+  const d = new Date(desde);
+  if (v === 'vitalicia') return null;
+  if (v === '12h') return desde + 12 * H;
+  if (v === '24h') return desde + D;
+  if (v === '30d') return desde + 30 * D;
+  const dia = d.getDate();
+  d.setMonth(d.getMonth() + (v === '6m' ? 6 : 12));
+  if (d.getDate() !== dia) d.setDate(0);
+  return +d;
+}
+const ms = t => t ? +new Date(t) : null;
+const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+function dur(ms) { const h = Math.abs(ms) / H, d = Math.floor(h / 24); return h < 1 ? Math.max(1, Math.floor(h * 60)) + ' min' : d < 2 ? Math.floor(h) + ' h' : d < 60 ? d + ' dias' : Math.floor(d / 30) + ' meses'; }
+const estado = k => k.revogada ? 'revogada' : k.vence && k.vence <= Date.now() ? 'vencida' : k.pc ? 'em uso' : 'livre';
+const ORD = { 'em uso': 0, livre: 1, vencida: 2, revogada: 3 };
+// a chave que diz a situacao da conta: a que vence antes entre as em uso (uma por PC). Cada chave livre cobre uma delas (renovacao ja comprada)
+const prazoDe = k => k.vence || Infinity;
+function principal(c) {
+  const usos = c.chaves.filter(k => estado(k) === 'em uso').filter((k, i, l) => !l.some((o, j) => o.pc === k.pc && (prazoDe(o) > prazoDe(k) || prazoDe(o) === prazoDe(k) && j < i))).sort((a, b) => prazoDe(a) < prazoDe(b) ? -1 : 1);
+  return usos[livres(c).length] || usos[0] || ordenadas(c)[0];
+}
+// dias do calendario, como a pessoa conta
+function falta(t) {
+  const dia = x => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }, n = Math.round((dia(t) - dia(Date.now())) / D);
+  return n < 1 ? 'vence hoje' : n === 1 ? 'falta 1 dia' : 'faltam ' + (n < 60 ? n + ' dias' : Math.floor(n / 30) + ' meses');
+}
+const ordenadas = c => [...c.chaves].sort((a, b) => ORD[estado(a)] - ORD[estado(b)] || (b.vence || Infinity) - (a.vence || Infinity) || 0);
+const livres = c => c.chaves.filter(k => estado(k) === 'livre');
+const cor = k => { const r = k.vence ? k.vence - Date.now() : Infinity; return r <= 0 ? 'crit' : r < 7 * D ? 'pend' : ''; };
+// da 1.59 em diante a conta sem plano usa o Inicio e o diagnostico, sem prazo; antes disso vale o teste de 12 h
+const semTeste = c => { const v = /^(\d+)\.(\d+)/.exec(c.versao); return !!v && (+v[1] > 1 || +v[2] >= 59); };
+const emTeste = c => c.sit === 'aguardando' && c.teste > Date.now() && !c.repetiu && !semTeste(c);
+// etiqueta, cor, icone, detalhe da lista, cor do detalhe, peso da atencao (0 = nenhuma)
+function situacao(c) {
+  if (c.admin) return ['Administrador', '', 'pessoa', 'vital\u00edcia', '', 0];
+  if (c.sit === 'bloqueada') return ['Bloqueada', 'crit', 'bloqueio', '', '', 0];
+  const k = principal(c), e = k && estado(k);
+  if (!k || e === 'revogada') return ['Sem chave', '', 'chave', 'h\u00e1 ' + dur(Date.now() - c.criada), '', 1];
+  if (e === 'vencida') return ['Vencida', 'crit', 'alerta', 'h\u00e1 ' + dur(Date.now() - k.vence), 'crit', 3];
+  if (e === 'livre' && !k.vence) return ['Ativa', 'ok', 'certo', pl(livres(c).length, 'chave livre', 'chaves livres'), '', 0];
+  if (!k.vence) return ['Vital\u00edcia', 'ok', 'certo', 'sem prazo', '', 0];
+  if (k.vence - Date.now() >= 7 * D) return ['Ativa', 'ok', 'certo', falta(k.vence), '', 0];
+  const acabando = c.chaves.filter(x => estado(x) === 'em uso' && x.vence && x.vence - Date.now() < 7 * D).length;
+  return e === 'em uso' && livres(c).length >= acabando ? ['Ativa', 'ok', 'certo', 'renovada, aguardando', '', 0] : ['Vencendo', 'pend', 'relogio', falta(k.vence), 'pend', 2];
+}
+const FILTROS = [['todas', 'Todas', () => true], ['atencao', 'Aten\u00e7\u00e3o', c => situacao(c)[5] > 1], ['ativa', 'Ativas', c => c.admin || (c.sit === 'ativa' && !/^(Vencida|Sem chave)$/.test(situacao(c)[0]))],
+  ['vencida', 'Vencidas', c => situacao(c)[0] === 'Vencida'], ['semchave', 'Sem chave', c => situacao(c)[0] === 'Sem chave'], ['bloqueada', 'Bloqueadas', c => c.sit === 'bloqueada']];
+const fim = c => { const k = principal(c); return k && k.vence && estado(k) !== 'revogada' ? k.vence : Infinity; };
+const cmp = (a, b) => a === b ? 0 : a < b ? -1 : 1;
+const ORDENS = {
+  atencao: (a, b) => situacao(b)[5] - situacao(a)[5] || cmp(fim(a), fim(b)) || b.criada - a.criada, vence: (a, b) => cmp(fim(a), fim(b)),
+  criada: (a, b) => b.criada - a.criada, acesso: (a, b) => (b.acesso || 0) - (a.acesso || 0), nome: (a, b) => (a.nome || a.email).localeCompare(b.nome || b.email, 'pt-BR')
+};
+
   // ---- textos ----
+  function conta(p) {   // do banco para os nomes que as regras usam
+    return { id: p.id, nome: p.nome, email: p.email, insta: p.instagram, admin: p.admin, sit: p.situacao, repetiu: p.teste_repetido, versao: p.versao_app || '',
+      prov: p.provedor === 'google' ? 'Google' : 'E-mail e senha', criada: ms(p.criada_em), confirmada: ms(p.confirmada_em), acesso: ms(p.ultimo_acesso), teste: ms(p.teste_vence_em),
+      chaves: p.chaves.map(function (k) { return { cod: k.codigo, val: k.validade, pc: k.pc, nome: k.pc_nome, revogada: k.revogada, criada: ms(k.criada_em), ativada: ms(k.ativada_em), vence: ms(k.vence_em) }; }) };
+  }
   function data(t) { return t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', '') : ''; }
-  function nomeValidade(v) { return (VALIDADES.find(function (x) { return x[0] === v; }) || ['', v])[1]; }
-  function duracao(ms) {   // sempre para baixo: "faltam 8 h" nunca promete mais do que resta
-    var h = Math.abs(ms) / 36e5, d = Math.floor(h / 24), m = Math.floor(d / 30);
-    if (h < 1) return Math.max(1, Math.floor(h * 60)) + ' min';
-    return d < 2 ? Math.floor(h) + ' h' : d < 60 ? d + ' dias' : m + ' meses';
-  }
-  function falta(t) { return new Date(t) - Date.now(); }
-  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
-  function emTeste(c) { return !gratis(c) && c.situacao === 'aguardando' && !c.teste_repetido && !!c.teste_vence_em && falta(c.teste_vence_em) > 0; }
-  // da 1.59 em diante a conta sem plano usa o Inicio e o diagnostico, sem prazo
-  function gratis(c) { var v = /^(\d+)\.(\d+)/.exec(c.versao_app || ''); return c.situacao === 'aguardando' && !!v && (+v[1] > 1 || (+v[1] === 1 && +v[2] >= 59)); }
-  function aba(c) {   // as mesmas do Gerenciar contas do programa
-    if (c.situacao === 'bloqueada' || c.admin) return c.admin ? 'ativa' : 'bloqueada';
-    var e = c.chaves.map(function (k) { return estado(k)[0]; });
-    return e.includes('Em uso') || e.includes('Livre') ? 'ativa' : e.includes('Vencida') ? 'vencida' : 'semchave';
-  }
-  function situacao(c) {   // etiqueta, cor, icone e o tempo que importa na lista
-    if (c.situacao === 'ativa') return ['Ativa', 'ok', 'certo'].concat(resumoChaves(c));
-    if (c.situacao === 'bloqueada') return ['Bloqueada', 'ruim', 'bloqueio', ''];
-    if (gratis(c)) return ['Sem plano', '', 'certo', 'criada há ' + duracao(falta(c.criada_em))];
-    if (!c.teste_vence_em) return ['Aguardando', 'warn', 'relogio', 'criada há ' + duracao(falta(c.criada_em))];
-    var resta = falta(c.teste_vence_em), quando = (resta > 0 ? 'faltam ' : 'há ') + duracao(resta);
-    if (c.teste_repetido) return ['Repetiu o teste', 'alerta', 'alerta', 'criada há ' + duracao(falta(c.criada_em))];
-    return resta > 0 ? ['Em teste', '', 'relogio', quando] : ['Teste terminou', 'warn', 'relogio', quando];
-  }
-  function resumoChaves(c) {
-    if (c.admin) return ['administrador'];
-    var de = function (e) { return c.chaves.filter(function (k) { return estado(k)[0] === e; }); }, uso = de('Em uso'), livres = de('Livre').length;
-    if (uso.some(function (k) { return !k.vence_em; })) return ['chave vitalícia'];
-    if (uso.length) {
-      var resta = Math.max.apply(null, uso.map(function (k) { return falta(k.vence_em); }));
-      return ['vence em ' + duracao(resta), resta < 3 * 864e5 ? 'warn' : ''];
-    }
-    if (livres) return [plural(livres, 'chave livre', 'chaves livres')];
-    return de('Vencida').length ? ['chave vencida', 'ruim'] : ['sem chave', 'warn'];
-  }
-  function recado(c) {   // o que o dono precisa saber antes de agir: cor, icone, titulo, detalhe
-    if (c.situacao === 'bloqueada') return ['ruim', 'bloqueio', 'Conta bloqueada', 'Não entra em nenhuma máquina até você desbloquear.'];
-    if (c.situacao !== 'aguardando') return null;
-    if (gratis(c)) return ['', 'certo', 'Conta sem plano', 'Usa o Início e o diagnóstico. Quem compra pela Hotmart é liberado sozinho; confirme só para gerar uma chave à mão.'];
-    if (c.teste_repetido) return ['ruim', 'alerta', 'Alerta: repetiu o teste', 'O computador desta pessoa já usou o teste de 12 horas com outra conta.'];
-    if (!c.teste_vence_em) return ['warn', 'relogio', 'Esperando a sua confirmação', 'Criada há ' + duracao(falta(c.criada_em)) + ', sem teste. Só entra depois que você confirmar.'];
-    var resta = falta(c.teste_vence_em);
-    return resta > 0 ? ['', 'relogio', 'Teste: faltam ' + duracao(resta), 'Termina em ' + data(c.teste_vence_em) + '.'] :
-      ['warn', 'relogio', 'O teste terminou há ' + duracao(resta), 'Terminou em ' + data(c.teste_vence_em) + '. Só volta a entrar depois que você confirmar e gerar a chave.'];
-  }
-  function estado(k) {   // etiqueta, cor e a ordem na conta aberta
-    if (k.revogada) return ['Revogada', '', 3];
-    if (k.vence_em && new Date(k.vence_em) <= new Date()) return ['Vencida', 'ruim', 2];
-    return k.pc ? ['Em uso', 'ok', 1] : ['Livre', '', 0];
-  }
+  function dia(t) { return new Date(t).toLocaleDateString('pt-BR'); }
+  function nomeValidade(v) { return (VAL[v] || v).toLowerCase(); }
+  function maiuscula(t) { return t[0].toUpperCase() + t.slice(1); }
+  function semAcento(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function nomeMenu(a) { return { inicio: 'Início', conta: 'Conta', entrada: 'Tela de entrada' }[a] || MENUS[a] || a; }
   function textoChaves(c, chaves) {
     var uma = chaves.length === 1;
     return 'Olá' + (c.nome ? ', ' + c.nome : '') + '!\r\n\r\n' + (uma ? 'Sua chave' : 'Suas chaves') + ' do Vexor Optimizer:\r\n\r\n' +
-      chaves.map(function (k) { return k.codigo + ' (' + nomeValidade(k.validade) + ')\r\n'; }).join('') +
+      chaves.map(function (k) { return k.cod + ' (' + nomeValidade(k.val) + ')\r\n'; }).join('') +
       '\r\nComo usar: abra o Vexor Optimizer, entre na sua conta e digite a chave na tela Esta máquina ainda não foi liberada.' +
       '\r\nCada chave libera uma máquina. O prazo de uma chave nova só começa quando ela é ativada.\r\n';
+  }
+  // o mesmo e-mail do programa (AdminLicencas.Convite): sem chave = compre; vencida = renove; valendo = faltam X dias
+  function convite(c) {
+    var k = principal(c), vence = k && !k.revogada && k.vence, titulo, assunto, abre, fecha;
+    if (!vence) {
+      titulo = 'E-mail de convite'; assunto = 'Garanta já o seu acesso ao Vexor Optimizer';
+      abre = 'A sua conta no Vexor Optimizer está criada, mas ainda sem um plano ativo.\n\nCom um plano, você libera as otimizações para o seu PC, com opção de desfazer, o Modo Turbo, a limpeza e os outros menus.';
+      fecha = 'Adquira já o seu acesso pela Hotmart:';
+    } else if (vence <= Date.now()) {
+      titulo = 'E-mail de plano vencido'; assunto = 'Seu plano do Vexor Optimizer venceu';
+      abre = 'O seu plano do Vexor Optimizer venceu em ' + dia(vence) + '.\n\nNão perca o seu acesso: renove e volte a usar as otimizações, o Modo Turbo, a limpeza e os outros menus no seu PC.';
+      fecha = 'Garanta já a sua renovação pela Hotmart:';
+    } else {
+      var f = falta(vence), hoje = f === 'vence hoje';
+      titulo = 'E-mail de aviso de vencimento'; assunto = 'Vexor Optimizer: ' + (hoje ? 'o seu plano vence hoje' : f + ' para o seu plano vencer');
+      abre = (hoje ? 'O seu plano do Vexor Optimizer vence hoje (' : maiuscula(f) + ' para o seu plano do Vexor Optimizer vencer (') + dia(vence) + ').\n\nRenovando agora, você não fica sem acesso: neste mesmo PC, o plano novo só começa a contar quando o atual terminar.';
+      fecha = 'Renove por aqui, pela Hotmart:';
+    }
+    var sck = BigInt('0x' + c.id.replace(/-/g, '')).toString(32).padStart(26, '0');   // o mesmo Licenca.Sck: a venda volta ligada a esta conta
+    return { titulo: titulo, assunto: assunto, texto: ('Olá' + (c.nome ? ', ' + c.nome : '') + '!\n\n' + abre + '\n\n' + fecha + '\n\n' +
+      PLANOS.map(function (p) { return p[1] + ' - ' + p[2] + '\n' + p[3] + '&sck=' + sck + '\n\n'; }).join('') +
+      'Ao escolher o plano, você vai para a página de pagamento da Hotmart.\n\nDepois do pagamento, abra o Vexor e entre com esta mesma conta (' + c.email +
+      '): a liberação é automática.\n\nFicou com dúvida? Responda este e-mail.\n\nEquipe Vexor Optimizer').replace(/\n/g, '\r\n') };
+  }
+  function abrirEmail(c, assunto, texto) {
+    location.href = 'mailto:' + encodeURIComponent(c.email).replace('%40', '@') + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(texto);
   }
   // ---- tela ----
   function abrirPainel() { $('entrar').hidden = true; $('painel').hidden = false; }
@@ -508,9 +594,10 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     var n = ++pedido, novo = await chamar('admin_listar');
     if (!sessao()) throw new Error('Sua sessão terminou.');   // saiu com o pedido a caminho
     if (n !== pedido) return;   // resposta antiga nao cobre a nova
-    dados = novo;
+    novo.contas = novo.contas.map(conta); dados = novo;
     abrirPainel();
     desenhar();
+    detalhar();
   }
   async function primeiraCarga() {
     esperar();
@@ -520,36 +607,37 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     } finally { $('lista').ariaBusy = 'false'; }
   }
   FILTROS.forEach(function (f) {
-    $('filtros').append(el('button', { type: 'button', onclick: function () { filtro = f[0]; $('busca').value = ''; desenhar(); } }, f[1] + ' ', el('b', { textContent: '–' })));
+    $('filtros').append(el('button', { type: 'button', title: f[0] === 'atencao' ? 'Vencendo em 7 dias ou vencida' : '', onclick: function () { filtro = f[0]; $('busca').value = ''; desenhar(); } }, f[1] + ' ', el('b', { textContent: '–' })));
   });
   function desenhar() {
     if (dados.teste_ativo === null) return;   // carregando ou com erro: nao ha o que mostrar
     var focada = document.activeElement.dataset.id;
     $('teste').disabled = false; $('teste').ariaChecked = String(!!dados.teste_ativo);
-    $('teste-txt').textContent = dados.teste_ativo ? 'Ligado, só até a versão 1.58' : 'Desligado, só até a versão 1.58';
-    var busca = $('busca').value.trim().toLowerCase().replace(/^@/, '');
+    var vendas = dados.vendas || [];
+    $('vendas').hidden = !vendas.length; $('vendas').replaceChildren(icone('alerta'), el('span', { textContent: pl(vendas.length, 'venda paga sem conta', 'vendas pagas sem conta') }));
+    var busca = semAcento($('busca').value.trim().replace(/^@/, ''));
     FILTROS.forEach(function (f, i) {
       var b = $('filtros').children[i];
-      b.lastChild.textContent = dados.contas.filter(function (c) { return !f[0] || aba(c) === f[0]; }).length;
+      b.lastChild.textContent = dados.contas.filter(f[2]).length;
       b.ariaPressed = String(!busca && filtro === f[0]);
     });
-    var vistas = dados.contas.filter(function (c) {   // a busca olha todas as contas, em qualquer situacao
-      if (!busca) return !filtro || aba(c) === filtro;
-      return [c.nome, c.email, c.instagram].concat(c.chaves.map(function (k) { return k.codigo; })).join(' ').toLowerCase().includes(busca);
-    });
+    var vistas = dados.contas.filter(busca ? function (c) {   // a busca olha todas as contas, em qualquer situacao
+      return semAcento([c.nome, c.email, c.insta].concat(c.chaves.flatMap(function (k) { return [k.cod, k.pc, k.nome]; })).join(' ')).includes(busca);
+    } : FILTROS.find(function (f) { return f[0] === filtro; })[2]).sort(ORDENS[$('ordem').value]);
     $('lista').replaceChildren.apply($('lista'), vistas.map(function (c) {
-      var s = situacao(c), arroba = c.instagram ? '@' + c.instagram : '';
+      var s = situacao(c), arroba = c.insta ? '@' + c.insta : '';
       var b = el('button', { type: 'button', className: 'conta', onclick: function () { abrir(c.id); } },
         el('span', { className: 'nome', textContent: c.nome || c.email }), etiqueta(s[0], s[1], s[2]),
         el('span', { className: 'contato', textContent: [arroba, c.nome ? c.email : ''].filter(Boolean).join(' · ') || 'sem nome' }),
-        el('span', { className: 'quando ' + (s[4] || ''), textContent: s[3] }));
+        el('span', { className: 'quando ' + s[4], textContent: s[3] }));
       b.dataset.id = c.id;
       return b;
     }));
-    if (busca && vistas.length) $('lista').prepend(el('p', { className: 'achados', textContent: plural(vistas.length, 'conta encontrada', 'contas encontradas') + ' em todas as situações' }));
+    if (busca && vistas.length) $('lista').prepend(el('p', { className: 'achados', textContent: pl(vistas.length, 'conta encontrada', 'contas encontradas') + ' em todas as situações' }));
+    else if (filtro === 'atencao' && vistas.length) $('lista').prepend(el('p', { className: 'achados', textContent: 'Vencendo em 7 dias ou já vencida' }));
     if (!vistas.length) $('lista').append(busca ?
-      vazio('buscar', 'Nenhuma conta encontrada', 'A busca olha nome, e-mail, Instagram e código da chave.', botao('Limpar busca', '', function () { $('busca').value = ''; desenhar(); $('busca').focus(); })) :
-      filtro === 'semchave' ? vazio('certo', 'Ninguém sem chave', 'Contas que ainda não compraram aparecem aqui.') : vazio('buscar', 'Nenhuma conta nesta situação'));
+      vazio('buscar', 'Nenhuma conta encontrada', 'A busca olha nome, e-mail, Instagram, chave e PC.', botao('Limpar busca', '', function () { $('busca').value = ''; desenhar(); $('busca').focus(); })) :
+      filtro === 'atencao' ? vazio('certo', 'Nada pede atenção', 'Ninguém vencido nem vencendo em 7 dias.') : vazio('buscar', 'Nenhuma conta neste filtro'));
     marcar();
     if (focada) focarLinha(focada);
     if ($('detalhe').open) desenharDetalhe();
@@ -561,7 +649,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   }
   function abrir(id) {
     aberta = id;
-    desenharDetalhe(); mostrarDetalhe(); marcar();
+    desenharDetalhe(); mostrarDetalhe(); marcar(); detalhar();
     $('detalhe').scrollTop = 0; $('detalhe').parentNode.scrollTop = 0;
   }
   function mostrarDetalhe() {   // folha por cima no celular; no computador fica ao lado, sem tomar o foco da lista
@@ -580,85 +668,159 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     if (e.key === 'Escape' && $('detalhe').open && e.target !== $('busca') && !document.querySelector('dialog:modal')) $('detalhe').close();
   };
 
-  function desenharDetalhe() {
-    var c = dados.contas.find(function (x) { return x.id === aberta; });
-    if (!c) return $('detalhe').close();
-    var s = situacao(c), r = recado(c), livres = c.chaves.filter(function (k) { return estado(k)[0] === 'Livre'; });
-    var pe = el('div', { className: 'pe' }), extra = el('div', { className: 'ferramentas' });
-    var mensagem = function (classe) { return botao('Copiar mensagem', classe, function () { copiar(textoChaves(c, livres), 'Mensagem copiada. É só colar na conversa.'); }, 'copiar'); };
-    var gerarBt = function (classe) { return botao('Gerar chaves', classe, function () { gerar(this, c); }, 'chave'); };
-
-    // o rodape leva so o proximo passo: confirmar, gerar, copiar a mensagem
-    if (c.situacao === 'aguardando') pe.append(botao('Confirmar conta', 'p', function () {
-      fazer(this, 'admin_confirmar', { p_conta: c.id }, 'Conta confirmada. Agora gere a chave.'); }, 'certo'));
-    if (c.situacao === 'ativa') pe.append(livres.length ? mensagem('p') : gerarBt('p'));
-    if (c.situacao === 'bloqueada') pe.append(botao('Desbloquear', '', function () {
-      fazer(this, 'admin_bloquear', { p_conta: c.id, p_bloquear: false }, 'Conta desbloqueada.'); }));
-    if (c.instagram) pe.append(el('button', { type: 'button', className: 'bt', ariaLabel: 'Abrir Instagram',
-      onclick: function () { window.open('https://www.instagram.com/' + encodeURIComponent(c.instagram) + '/', '_blank', 'noopener'); } }, icone('instagram'), 'Instagram'));
-
-    if (livres.length) {
-      if (c.situacao === 'ativa') extra.append(gerarBt('')); else extra.append(mensagem(''));
-      extra.append(botao('Enviar por e-mail', '', function () {
-        location.href = 'mailto:' + encodeURIComponent(c.email).replace('%40', '@') + '?subject=' + encodeURIComponent((livres.length === 1 ? 'Sua chave' : 'Suas chaves') + ' do Vexor Optimizer') +
-          '&body=' + encodeURIComponent(textoChaves(c, livres)); }, 'email'));
-    }
-    var chaves = el('section', { className: 'chaves' }, el('h3', {}, 'Chaves', c.chaves.length ? el('span', { textContent: c.chaves.length }) : null), livres.length ? extra : null);
-    if (!c.chaves.length) chaves.append(el('p', { className: 'sem-chave', textContent: c.situacao === 'aguardando' ? 'Nenhuma chave. Confirme a conta para poder gerar.' : 'Nenhuma chave ainda.' }));
-    c.chaves.slice().sort(function (a, b) { return estado(a)[2] - estado(b)[2]; }).forEach(function (k) { chaves.append(linhaChave(k)); });
-
-    var dl = el('dl');
-    [['Instagram', c.instagram ? '@' + c.instagram : 'não informou'], ['Criada', data(c.criada_em)],
-      ['Último acesso', data(c.ultimo_acesso) || 'nunca'], ['Versão', c.versao_app || '-']].forEach(function (l) {
-      dl.append(el('dt', { textContent: l[0] }), el('dd', { textContent: l[1] }));
+  // historico das chaves e uso da conta aberta: vem depois, sem travar a tela
+  async function detalhar() {
+    var id = aberta, r;
+    if (!id) return;
+    try { r = await chamar('admin_conta', { p_conta: id }); } catch (e) { r = { erro: e.message }; }
+    if (id !== aberta || !sessao()) return;
+    if (r.erro && det.id === id && !det.erro) return;   // fica o que ja estava na tela
+    det = r; det.id = id;
+    var c = atual();
+    if (c && $('hist')) { $('hist').replaceChildren(historico(c)); $('uso-conta').replaceChildren(usoConta(c)); }
+  }
+  function atual() { return dados.contas.find(function (x) { return x.id === aberta; }); }
+  function espera(c) { return el('p', { className: 'sem-chave', textContent: det.id === c.id && det.erro ? 'Não abriu: ' + det.erro : 'Carregando…' }); }
+  function historico(c) {
+    var ACAO = { gerada: 'Chave gerada', ativada: 'Chave ativada em', liberada: 'Chave liberada do PC', renovada: 'Chave renovada', revogada: 'Chave revogada' };
+    var h = [[c.criada, 'Conta criada']], ul = el('ul', { className: 'hist' }), tem = det.id === c.id && det.hist;
+    if (c.confirmada) h.push([c.confirmada, 'Conta confirmada']);
+    if (c.acesso) h.push([c.acesso, 'Último acesso' + (c.versao ? ', versão ' + c.versao : '')]);
+    if (tem) det.hist.forEach(function (x) {
+      var k = c.chaves.find(function (y) { return y.cod === x.codigo && y.pc === x.pc; });
+      h.push([ms(x.em), (ACAO[x.acao] || x.acao) + (x.pc && /ativada|liberada/.test(x.acao) ? ' ' + (k && k.nome || x.pc) : ''), c.chaves.length > 1 ? x.codigo : '']);
     });
-    var info = el('section', { className: 'dados' }, el('h3', { textContent: 'Dados da conta' }), dl);
-    if (!c.admin && c.situacao !== 'bloqueada') info.append(botao('Bloquear conta', 'r', async function () {
-      if (await perguntar('Bloquear a conta?', c.email + ' para de entrar em todas as máquinas.', 'Bloquear', null, 'rp'))
-        fazer(this, 'admin_bloquear', { p_conta: c.id, p_bloquear: true }, 'Conta bloqueada.'); }, 'bloqueio'));
+    h.sort(function (a, b) { return b[0] - a[0]; }).forEach(function (x) {
+      ul.append(el('li', {}, el('time', { textContent: data(x[0]) }), el('span', {}, x[1], x[2] ? el('small', { textContent: x[2] }) : null)));
+    });
+    return el('div', {}, tem ? null : espera(c), ul);
+  }
+  function usoConta(c) {
+    if (c.admin) return el('p', { className: 'sem-chave', textContent: 'O uso do administrador não é contado.' });
+    if (det.id !== c.id || !det.uso) return espera(c);
+    var u = det.uso.filter(function (x) { return x.evento === 'menu'; }).sort(function (a, b) { return b.vezes - a.vezes; }).slice(0, 8), max = u.length ? u[0].vezes : 1;
+    var soma = function (ev) { return pl(det.uso.reduce(function (n, x) { return n + (x.evento === ev ? x.vezes : 0); }, 0), 'vez', 'vezes'); };
+    var caixa = el('div', { className: 'usos' });
+    u.forEach(function (x) { caixa.append(el('div', {}, el('span', { textContent: nomeMenu(x.alvo) }), barrinha(x.vezes / max, ''), el('b', { textContent: x.vezes }))); });
+    if (!u.length) caixa.append(el('p', { className: 'sem-chave', textContent: 'Nenhum menu aberto.' }));
+    return el('div', {}, caixa, lista2([['Viu os planos', soma('planos')], ['Foi à Hotmart', soma('hotmart')]]));
+  }
+  function barrinha(parte, cor) {
+    var i = el('i'); i.style.width = Math.max(0, Math.min(1, parte)) * 100 + '%';
+    return el('div', { className: 'barrinha ' + cor }, i);
+  }
+  function lista2(linhas) {
+    var dl = el('dl');
+    linhas.forEach(function (l) { dl.append(el('dt', { textContent: l[0] }), el('dd', { textContent: l[1] })); });
+    return dl;
+  }
 
+  function desenharDetalhe() {
+    var c = atual();
+    if (!c) return $('detalhe').close();
+    var s = situacao(c), k = principal(c), util = k && !k.revogada, gratis = livres(c), pe = el('div', { className: 'pe' });
+    var mensagem = function (cl) { return botao('Copiar mensagem', cl, function () { copiar(textoChaves(c, gratis), 'Mensagem copiada. É só colar na conversa.'); }, 'copiar'); };
+    var gerarBt = function (texto, cl) { return botao(texto, cl, function () { gerar(this, c); }, 'chave'); };
+    var emailBt = function () { return botao('Enviar e-mail', 'p', function () { convidar(c); }, 'email'); };
+    var renovarBt = function () { return botao('Renovar', '', function () { renovarChave(this, k); }); };
+
+    // o que fazer agora (o mesmo passo() do programa): cor, icone, titulo, texto; os botoes vao no rodape
+    var r = null, noPe = '';
+    if (c.admin) { /* nada a fazer */ }
+    else if (c.sit === 'bloqueada') {
+      r = ['crit', 'bloqueio', 'Conta bloqueada', 'Não entra em nenhuma máquina até você desbloquear.'];
+      pe.append(botao('Desbloquear', 'p', function () { fazer(this, 'admin_bloquear', { p_conta: c.id, p_bloquear: false }, 'Conta desbloqueada.'); }));
+    } else if (s[0] === 'Sem chave') {
+      r = ['', 'chave', 'Conta sem chave', (semTeste(c) ? 'Usa só o Início e o diagnóstico.' : emTeste(c) ? 'Na versão ' + (c.versao || 'dela') + ', o teste antigo vai até ' + data(c.teste) + '.' : 'Até a versão 1.58, só entra com uma chave.') + ' Quem compra pela Hotmart é liberado sozinho.'];
+      pe.append(emailBt(), gerarBt('Gerar chaves', '')); noPe = 'gerar';
+    } else if (s[0] === 'Vencida') {
+      r = ['crit', 'alerta', 'O plano venceu ' + s[3], 'Venceu em ' + data(k.vence) + '. O PC já perdeu a liberação.'];
+      pe.append(emailBt(), renovarBt());
+    } else if (s[0] === 'Vencendo') {
+      r = ['pend', 'relogio', 'Plano vencendo: ' + falta(k.vence), 'Até ' + data(k.vence) + '.' + (k.pc ? '' : ' A chave está fora de qualquer PC, e o prazo dela continua correndo.')];
+      pe.append(emailBt(), renovarBt());
+    } else if (s[3] === 'renovada, aguardando') r = ['', 'certo', 'Renovação garantida', 'A chave atual vai até ' + data(k.vence) + '. Já há uma chave livre para quando ela vencer.'];
+    else if (estado(k) === 'livre') {
+      r = ['', 'chave', k.ativada ? 'Chave fora de qualquer PC' : 'Chave ainda não usada', k.ativada ? 'O prazo continua correndo' + (k.vence ? ' até ' + data(k.vence) : '') + '. Falta a pessoa ativar no PC novo.' : 'Gerada há ' + dur(Date.now() - k.criada) + '. O prazo só começa quando a pessoa ativar.'];
+      pe.append(mensagem('p')); noPe = 'mensagem';
+    }
+
+    var resta = util && k.vence ? k.vence - Date.now() : 0, resumo = el('dl', { className: 'resumo' });
+    [['Plano', util ? VAL[k.val] || k.val : 'Nenhum'],
+      ['Prazo', !util ? (emTeste(c) ? dur(c.teste - Date.now()) : '-') : k.val === 'vitalicia' ? 'Sem prazo' : !k.vence ? 'Ao ativar' : resta > 0 ? maiuscula(falta(k.vence).replace(/^faltam? /, '')) : 'Venceu há ' + dur(resta), util && k.vence ? (resta > 0 ? 'até ' : '') + data(k.vence) : '', util ? cor(k) : ''],
+      ['Máquina', util && k.pc ? k.nome || k.pc : 'Nenhuma', util && k.pc && k.nome ? k.pc : ''],
+      ['Último acesso', c.acesso ? 'Há ' + dur(Date.now() - c.acesso) : 'Nunca', data(c.acesso)]].forEach(function (l) {
+      resumo.append(el('div', {}, el('dt', { textContent: l[0] }), el('dd', { className: l[3] || '' }, l[1], l[2] ? el('small', { textContent: l[2] }) : null)));
+    });
+
+    var extra = el('div', { className: 'ferramentas' });
+    if (c.sit === 'ativa' && noPe !== 'gerar') extra.append(gerarBt('Gerar chaves', ''));
+    if (c.sit === 'aguardando' && !c.admin) extra.append(botao('Só confirmar a conta', '', function () { fazer(this, 'admin_confirmar', { p_conta: c.id }, 'Conta confirmada.'); }, 'certo'));
+    if (gratis.length) {
+      if (noPe !== 'mensagem') extra.append(mensagem(''));
+      extra.append(botao('Chave por e-mail', '', function () { emailChaves(c, gratis); }, 'email'));
+    }
+    if ((dados.vendas || []).length && !c.admin && c.sit !== 'bloqueada') extra.append(botao('Ligar venda a esta conta', '', function () { verVendas(c); }));
+    var chaves = el('section', { className: 'chaves' }, el('h3', {}, 'Chaves', c.chaves.length ? el('span', { textContent: c.chaves.length }) : null), extra.childElementCount ? extra : null);
+    if (!c.chaves.length) chaves.append(el('p', { className: 'sem-chave', textContent: 'Nenhuma chave ainda.' }));
+    ordenadas(c).forEach(function (x) { chaves.append(linhaChave(x)); });
+
+    var info = el('section', { className: 'dados' }, el('h3', { textContent: 'Dados da conta' }),
+      lista2([['Entra com', c.prov], ['Criada', data(c.criada)], ['Versão', c.versao || '-'], ['Instagram', c.insta ? '@' + c.insta : 'não informou']]));
+    var perigo = c.admin || c.sit === 'bloqueada' ? null : el('section', { className: 'perigo' }, botao('Bloquear conta', 'r', async function () {
+      if (await perguntar('Bloquear a conta?', c.email + ' para de entrar em todas as máquinas. Dá para desbloquear depois.', 'Bloquear', null, 'rp'))
+        fazer(this, 'admin_bloquear', { p_conta: c.id, p_bloquear: true }, 'Conta bloqueada.'); }, 'bloqueio'));
+    var contato = el('div', { className: 'contato-bt' }, botao('Copiar e-mail', 's', function () { copiar(c.email, 'E-mail copiado.'); }, 'copiar'));
+    if (c.insta) contato.append(botao('@' + c.insta, 's', function () { window.open('https://www.instagram.com/' + encodeURIComponent(c.insta) + '/', '_blank', 'noopener'); }, 'instagram'));
     $('detalhe').replaceChildren(
       el('div', { className: 'cabeca' }, el('h2', { id: 'titulo', tabIndex: -1, textContent: c.nome || c.email }),
         el('button', { type: 'button', className: 'bt s', title: 'Fechar', onclick: function () { $('detalhe').close(); } }, icone('fechar'), el('span', { className: 'so-leitor', textContent: 'Fechar' })),
-        c.nome ? el('p', { className: 'email', textContent: c.email }) : null, r ? null : etiqueta(s[0], s[1], s[2])),
+        c.nome ? el('p', { className: 'email', textContent: c.email }) : null, contato, r ? null : etiqueta(s[0], s[1], s[2])),
       r ? el('div', { className: 'recado ' + r[0] }, icone(r[1]), el('div', {}, el('b', { textContent: r[2] }), el('span', { textContent: r[3] }))) : '',
-      pe, el('div', { className: 'corpo' }, chaves, info));
+      pe.childElementCount ? pe : '', resumo,
+      el('div', { className: 'corpo' }, chaves,
+        el('section', { className: 'historico' }, el('h3', { textContent: 'Histórico' }), el('div', { id: 'hist' }, historico(c))), info,
+        el('section', { className: 'dados uso-conta' }, el('h3', { textContent: 'Uso em 30 dias' }), el('div', { id: 'uso-conta' }, usoConta(c))), perigo));
   }
   function linhaChave(k) {
     var e = estado(k), a = el('div', { className: 'mexer' });
     if (!k.revogada) {
-      if (k.validade !== 'vitalicia' && k.ativada_em) a.append(botao('Renovar', '', async function () {
-        var r = await perguntar('Renovar chave', k.codigo + '. O prazo conta da ativação (' + data(k.ativada_em) + ').', 'Renovar', { validade: '30d' });
-        if (r) fazer(this, 'admin_renovar', { p_codigo: k.codigo, p_validade: r.validade }, 'Chave renovada.'); }));
+      if (k.val !== 'vitalicia' && k.ativada) a.append(botao('Renovar', '', function () { renovarChave(this, k); }));
       if (k.pc) a.append(botao('Liberar do PC', '', async function () {
-        if (await perguntar('Liberar a chave?', k.codigo + ' sai da máquina ' + k.pc + ' e pode ser ativada em outra. O prazo continua correndo.', 'Liberar'))
-          fazer(this, 'admin_liberar', { p_codigo: k.codigo }, 'Chave liberada. A pessoa digita a mesma chave na máquina nova.'); }));
+        if (await perguntar('Liberar a chave do PC?', k.cod + ' sai de ' + (k.nome || k.pc) + ' e pode ser ativada em outra máquina. O prazo continua correndo.', 'Liberar'))
+          fazer(this, 'admin_liberar', { p_codigo: k.cod }, 'Chave liberada. A pessoa digita a mesma chave na máquina nova.'); }));
       a.append(botao('Revogar', 'r', async function () {
-        if (await perguntar('Revogar a chave?', k.codigo + '. A máquina perde a liberação na próxima conferência e isso não pode ser desfeito.', 'Revogar', null, 'rp'))
-          fazer(this, 'admin_revogar', { p_codigo: k.codigo }, 'Chave revogada.'); }));
+        if (await perguntar('Revogar a chave?', k.cod + '. A máquina perde a liberação na próxima conferência e isso não pode ser desfeito.', 'Revogar', null, 'rp'))
+          fazer(this, 'admin_revogar', { p_codigo: k.cod }, 'Chave revogada.'); }));
     }
-    a.childNodes.forEach(function (b) { b.ariaLabel = b.textContent + ' ' + k.codigo; });
-    var resta = k.vence_em ? falta(k.vence_em) : 0;
-    var prazo = k.validade === 'vitalicia' ? 'Vitalícia' : nomeValidade(k.validade) +
-      (k.revogada ? '' : !k.vence_em ? ' após ativar' : resta > 0 ? ', vence em ' + duracao(resta) : ', venceu há ' + duracao(resta));
-    var fino = [k.vence_em ? (k.revogada ? 'Prazo até ' : resta > 0 ? 'Vence ' : 'Venceu ') + data(k.vence_em) : '', k.pc ? 'PC ' + k.pc + (k.pc_nome ? ' (' + k.pc_nome + ')' : '') : ''].filter(Boolean);
+    a.childNodes.forEach(function (b) { b.ariaLabel = b.textContent + ' ' + k.cod; });
+    var resta = k.vence ? k.vence - Date.now() : 0;
+    var prazo = k.revogada ? '' : k.val === 'vitalicia' ? 'Sem prazo' : !k.vence ? 'Começa ao ativar' : resta > 0 ? maiuscula(falta(k.vence)) : 'Venceu há ' + dur(resta);
+    var fino = ['Validade: ' + nomeValidade(k.val), k.ativada ? 'Ativada ' + data(k.ativada) : 'Gerada ' + data(k.criada),
+      k.vence ? (k.revogada ? 'Prazo até ' : resta > 0 ? 'Vence ' : 'Venceu ') + data(k.vence) : '', k.pc ? 'PC: ' + (k.nome ? k.nome + ' (' + k.pc + ')' : k.pc) : ''].filter(Boolean);
     return el('div', { className: 'chave' + (k.revogada ? ' morta' : '') },
-      el('div', { className: 'linha' }, el('code', { textContent: k.codigo }), k.revogada ? null : botao('Copiar', 's', function () { copiar(k.codigo, 'Chave copiada.'); }, 'copiar')),
-      el('div', { className: 'prazo' }, etiqueta(e[0], e[1]), prazo, a.childElementCount === 1 ? a.firstChild : null),
-      fino.length ? el.apply(null, ['p', { className: 'fino' }].concat(fino.map(function (t) { return el('span', { textContent: t }); }))) : null, a.childElementCount ? a : null);
+      el('div', { className: 'linha' }, el('code', { textContent: k.cod }), k.revogada ? null : botao('Copiar', 's', function () { copiar(k.cod, 'Chave copiada.'); }, 'copiar')),
+      el('div', { className: 'prazo' }, etiqueta(maiuscula(e), { 'em uso': 'ok', vencida: 'crit' }[e] || ''), el('span', { className: k.revogada ? '' : cor(k), textContent: prazo }), a.childElementCount === 1 ? a.firstChild : null),
+      !k.revogada && k.vence ? barrinha(resta / (k.vence - k.ativada), cor(k)) : null,
+      el.apply(null, ['p', { className: 'fino' }].concat(fino.map(function (t) { return el('span', { textContent: t }); }))), a.childElementCount ? a : null);
   }
 
-  // Confirma (e pergunta quantidade/validade quando pedido). Devolve null se cancelar.
+  // Confirma (e pergunta quantidade/validade ou mostra um texto, quando pedido). Devolve null se cancelar.
   function perguntar(titulo, texto, ok, campos, classe) {
     return new Promise(function (resolver) {
       var d = $('pergunta'), qtd, val, resposta = null;
       d.replaceChildren(el('h2', { id: 'pergunta-titulo', textContent: titulo }), el('p', { textContent: texto }));
+      if (campos && campos.mostrar) d.append(el('pre', { tabIndex: 0, textContent: campos.mostrar }));
       if (campos && campos.validade) {
         val = el('div', { className: 'opcoes' });
-        VALIDADES.forEach(function (v) {
-          val.append(el('label', {}, el('input', { type: 'radio', name: 'validade', value: v[0], checked: v[0] === campos.validade, autofocus: v[0] === campos.validade }), el('span', { textContent: v[1] })));
+        Object.keys(VAL).forEach(function (v) {
+          val.append(el('label', {}, el('input', { type: 'radio', name: 'validade', value: v, checked: v === campos.validade, autofocus: v === campos.validade }), el('span', {}, VAL[v], campos.sub ? el('small', { textContent: campos.sub(v) }) : null)));
         });
         d.append(el('fieldset', {}, el('legend', {}, 'Validade ', el('small', { textContent: 'conta da ativação' })), val));
+        if (campos.efeito) {
+          var efeito = el('p', { role: 'status' }), ver = function () { var r = campos.efeito(val.querySelector(':checked').value); efeito.textContent = r[0]; efeito.className = r[1]; };
+          d.append(efeito); val.onchange = ver; ver();
+        }
       }
       if (campos && campos.quantidade) {
         qtd = el('input', { type: 'number', min: 1, max: 20, value: campos.quantidade, inputMode: 'numeric', ariaLabel: 'Quantidade' });
@@ -671,20 +833,67 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
       var sim = botao(ok, classe || 'p', function () {
         if (qtd && !(Number.isInteger(+qtd.value) && +qtd.value >= 1 && +qtd.value <= 20)) return avisar(ERROS.quantidade, true);
         resposta = { quantidade: qtd && +qtd.value, validade: val && val.querySelector(':checked').value };
+        if (campos && campos.agir) campos.agir();   // dentro do toque: fora dele o celular nega copiar e abrir o e-mail
         d.close();
       });
       sim.disabled = true;   // no celular ele nasce embaixo do dedo: o segundo toque de um toque duplo confirmaria sozinho
       setTimeout(function () { sim.disabled = false; }, 700);
-      d.append(el('div', { className: 'fim' }, botao('Cancelar', '', function () { d.close(); }), sim));
-      d.onclose = function () { resolver(resposta); };
+      d.append(el('div', { className: 'fim' }, botao(campos && campos.agir ? 'Agora não' : 'Cancelar', '', function () { d.close(); }), sim, campos && campos.outro ? botao(campos.outro[0], '', campos.outro[1]) : null));
+      d.onclose = function () { if (!d.open) resolver(resposta); };   // o aviso de fechar da pergunta anterior pode chegar com esta ja aberta
       d.showModal();
     });
   }
   async function gerar(b, c) {
-    var r = await perguntar('Gerar chaves', 'Para ' + c.email + '. Cada chave libera uma máquina.', 'Gerar', { quantidade: 1, validade: '30d' });
-    if (r) fazer(b, 'admin_gerar', { p_conta: c.id, p_quantidade: r.quantidade, p_validade: r.validade },
-      r.quantidade === 1 ? 'Chave criada.' : r.quantidade + ' chaves criadas.');
+    var confirmar = c.sit === 'aguardando', novos;
+    var r = await perguntar(confirmar ? 'Confirmar conta e gerar chave' : 'Gerar chaves', 'Para ' + c.email + '. Cada chave libera uma máquina.', confirmar ? 'Confirmar e gerar' : 'Gerar', { quantidade: 1, validade: '30d' });
+    if (!r) return;
+    await fazer(b, async function () {
+      if (confirmar) await chamar('admin_confirmar', { p_conta: c.id });
+      try { novos = await chamar('admin_gerar', { p_conta: c.id, p_quantidade: r.quantidade, p_validade: r.validade }); }
+      catch (e) { throw confirmar ? falha('A conta foi confirmada, mas a chave não saiu. ' + e.message, true) : e; }
+    }, null, null);
+    if (novos && novos.length && sessao()) emailChaves(c, novos.map(function (x) { return { cod: x, val: r.validade }; }), pl(novos.length, 'chave criada', 'chaves criadas'));
   }
+  function emailChaves(c, chaves, titulo) {
+    var t = textoChaves(c, chaves);
+    var mandar = function () { abrirEmail(c, chaves.length === 1 ? 'Sua chave do Vexor Optimizer' : 'Suas chaves do Vexor Optimizer', t); };
+    perguntar(titulo || 'Mandar a chave', 'Mande esta mensagem para ' + (c.nome || c.email) + '. No e-mail, confira se o remetente é ' + SUPORTE + '.', 'Copiar mensagem',
+      { mostrar: t, agir: function () { copiar(t, 'Mensagem copiada. É só colar na conversa.'); }, outro: ['Abrir e-mail', mandar] });
+  }
+  function convidar(c) {
+    var m = convite(c);
+    perguntar(m.titulo, 'Para ' + c.email + '. Assunto: ' + m.assunto + '. Antes de enviar, confira se o remetente é ' + SUPORTE + '.', 'Abrir e-mail',
+      { mostrar: m.texto, agir: function () { abrirEmail(c, m.assunto, m.texto); }, outro: ['Copiar só o texto', function () { copiar(m.texto, 'Mensagem copiada. É só colar na conversa.'); }] });
+  }
+  async function renovarChave(b, k) {
+    var res = function (v) { return vencimento(k.ativada, v); }, agora = Date.now();
+    var melhor = ['30d', '6m', '1a'].find(function (v) { return res(v) > Math.max(k.vence, agora); }) || 'vitalicia';
+    var r = await perguntar('Renovar chave', k.cod + ', ativada em ' + data(k.ativada) + '. ' + (k.vence > agora ? 'Hoje ela vence' : 'Venceu') + ' em ' + data(k.vence) + '.', 'Renovar', { validade: melhor,
+      sub: function (v) { var n = res(v); return !n ? 'sem prazo' : n <= agora ? 'já vencida' : 'até ' + dia(n); },
+      efeito: function (v) {
+        var n = res(v);
+        return !n ? ['A chave fica sem prazo. Depois não dá para voltar a um prazo menor.', ''] :
+          n <= agora ? ['Esse prazo já passou: a máquina perde a liberação. Para vender mais um período curto, gere outra chave.', 'crit'] :
+          n < k.vence ? ['Encurta o prazo: passa a vencer em ' + data(n) + '.', 'pend'] : [n === k.vence ? 'O prazo não muda.' : 'Passa a vencer em ' + data(n) + '.', ''];
+      } });
+    if (r) fazer(b, 'admin_renovar', { p_codigo: k.cod, p_validade: r.validade }, 'Chave renovada.');
+  }
+  // pagas na Hotmart com um e-mail que nao e o de nenhuma conta; com uma conta aberta, da para ligar a ela
+  function verVendas(c) {
+    var d = $('uso');
+    d.replaceChildren(el('div', { className: 'topo' }, el('h2', { id: 'uso-titulo', textContent: 'Vendas pagas sem conta' }),
+      el('button', { type: 'button', className: 'bt s', title: 'Fechar', onclick: function () { d.close(); } }, icone('fechar'), el('span', { className: 'so-leitor', textContent: 'Fechar' }))),
+      el('p', { textContent: 'O e-mail da compra não é o de nenhuma conta. Se a pessoa criar a conta com ele, a liberação é automática. ' + (c ? 'Se ela já usa ' + c.email + ', ligue a venda aqui.' : 'Se ela já usa outro e-mail, abra a conta dela e toque em Ligar venda a esta conta.') }));
+    (dados.vendas || []).forEach(function (x) {
+      d.append(el('div', { className: 'venda' }, el('b', { textContent: x.email || 'E-mail não informado' }), el('p', { textContent: (VAL[x.validade] || 'Oferta desconhecida') + ', ' + data(ms(x.criada_em)) + ', transação ' + x.transacao }),
+        c && x.validade ? botao('Ligar a esta conta', '', async function () {
+          if (!await perguntar('Ligar a venda a esta conta?', 'A compra ' + x.transacao + ', de ' + (x.email || 'e-mail não informado') + ', vai liberar ' + nomeValidade(x.validade) + ' para ' + c.email + '.', 'Ligar')) return;
+          if (await fazer(this, 'admin_ligar_compra', { p_transacao: x.transacao, p_conta: c.id }, 'Venda ligada. O plano é liberado quando a pessoa abrir o Vexor.')) d.close();
+        }) : null));
+    });
+    if (!d.open) d.showModal();
+  }
+  $('vendas').onclick = function () { verVendas(); };
   // O botao fica travado ate a resposta, e uma gravacao por vez: dois toques nao geram duas chaves
   async function fazer(b, funcao, corpo, ok) {
     if (b.disabled) return;
@@ -692,16 +901,17 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     var feito = false;
     gravando = b.disabled = true; b.ariaBusy = 'true';
     try {
-      if (funcao) { await chamar(funcao, corpo); feito = true; }
+      if (funcao) { await (typeof funcao === 'function' ? funcao() : chamar(funcao, corpo)); feito = true; }
       await carregar();
-      avisar(ok);
+      if (ok) avisar(ok);
     } catch (e) {   // sem sessao, a tela de entrada ja diz o motivo
       if (sessao()) avisar(feito ? 'Feito, mas a lista não atualizou. Toque em Atualizar antes de repetir.' :
         e.message + (funcao && e.duvida ? ' Toque em Atualizar e confira antes de repetir.' : ''), true);
     } finally { gravando = b.disabled = false; b.ariaBusy = 'false'; }
-    if (document.activeElement !== document.body) return;
+    if (document.activeElement !== document.body) return feito;
     if (b.isConnected) b.focus({ preventScroll: true });
     else if ($('detalhe').open) $('titulo').focus({ preventScroll: true });   // o botao usado foi redesenhado
+    return feito;
   }
   function copiar(t, ok) { navigator.clipboard.writeText(t).then(function () { avisar(ok); }, function () { avisar('Não foi possível copiar.', true); }); }
 
@@ -723,7 +933,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
       return r.linhas.filter(function (l) { return l.evento === ev && l.com_plano === plano; }).sort(function (a, b) { return b.pessoas - a.pessoas || b.vezes - a.vezes; });
     };
     var total = function (ev) { return r.totais.find(function (t) { return t.evento === ev && !t.com_plano; }) || { pessoas: 0, vezes: 0 }; };
-    var nome = function (a) { return a === 'inicio' ? 'Início' : a === 'conta' ? 'Conta' : a === 'entrada' ? 'Tela de entrada' : MENUS[a] || a; };
+    var nome = nomeMenu;
     var lista = function (ev, plano, como) { return de(ev, plano).map(function (l) { return [como(l.alvo), l.pessoas, l.vezes]; }); };
     var menus = function (titulo, texto, plano) {
       var l = lista('menu', plano, nome), vistos = de('menu', plano).map(function (x) { return x.alvo; });
@@ -752,14 +962,15 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 
   $('google').onclick = entrar;
   $('atualizar').onclick = function () { fazer(this, null, null, 'Lista atualizada.'); };
+  $('ordem').onchange = desenhar;
   $('busca').oninput = function () { clearTimeout(digitando); digitando = setTimeout(desenhar, 150); };
   document.onvisibilitychange = function () {   // de volta a aba: "faltam 8 h" pode ter envelhecido
     if (!document.hidden && sessao() && dados.teste_ativo !== null && !gravando && !$('pergunta').open) carregar().catch(function () { });
   };
   $('teste').onclick = async function () {
     var ligar = !dados.teste_ativo;
-    if (!ligar && !await perguntar('Desligar o teste de 12 horas?', 'Conta nova volta a esperar a sua confirmação. Quem já está testando fica até o fim.', 'Desligar')) return;
-    fazer(this, 'admin_teste', { p_ligar: ligar }, ligar ? 'Teste ligado: toda conta nova entra na hora.' : 'Teste desligado.');
+    if (!ligar && !await perguntar('Desligar o teste de 12 horas?', 'Vale para quem ainda usa a versão 1.58 ou anterior. Quem já está testando fica até o fim.', 'Desligar')) return;
+    fazer(this, 'admin_teste', { p_ligar: ligar }, ligar ? 'Teste ligado.' : 'Teste desligado.');
   };
   $('sair').onclick = function () {
     var s = sessao();
