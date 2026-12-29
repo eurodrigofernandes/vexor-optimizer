@@ -99,7 +99,7 @@ img{display:block;max-width:100%;height:auto}
 .lista{margin:0;padding:0;list-style:none;counter-reset:c;display:grid;gap:14px}
 .lista li{counter-increment:c;position:relative;padding:18px 20px 18px 66px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .lista li::before{content:counter(c);position:absolute;left:18px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-mono);color:var(--gelo);background:var(--gelo-soft);border:1px solid var(--gelo-line)}
-.lista b{display:block;font-size:16px}.lista span{display:block;margin-top:3px;color:var(--muted);font-size:14.5px}
+.lista li>b{display:block;font-size:16px}.lista span{display:block;margin-top:3px;color:var(--muted);font-size:14.5px}
 .lista code{font:600 13px var(--f-mono);color:var(--gelo)}
 .fotos-conta{display:grid;gap:16px}
 .fotos-conta .moldura img,.fotos-conta .moldura .sem-foto{aspect-ratio:16/10}
@@ -363,14 +363,14 @@ footer a{color:var(--muted)}footer .dir{margin-left:auto}
   <p>Sem um plano, o Vexor faz o diagnóstico e mostra a nota do PC. Com um plano, o Vexor aplica as otimizações e abre todos os menus.</p></div>
   <div class="conta">
     <ol class="lista reveal">
-      <li><b>Crie a sua conta</b><span>Com e-mail e senha ou entrando com o Google.</span></li>
-      <li><b>Faça o diagnóstico</b><span>A conta entra na hora. Veja a nota do PC e o que falta ajustar, sem pagar.</span></li>
+      <li><b>Crie a sua conta</b><span>Com o Google, você entra na hora. Com e-mail e senha, digite no Vexor o código de 6 dígitos que chega no seu e-mail.</span></li>
+      <li><b>Faça o diagnóstico</b><span>Veja a nota do PC e o que falta ajustar, sem pagar.</span></li>
       <li><b>Escolha um plano</b><span>30 dias por R$ 19,90, 6 meses por R$ 49,90 ou 1 ano por R$ 99,90. Clique em <b>Ver planos</b> dentro do Vexor: o pagamento é pela Hotmart, e você tem 7 dias para pedir o dinheiro de volta.</span></li>
       <li><b>Pronto, o PC é liberado sozinho</b><span>Aprovado o pagamento, o Vexor libera o seu PC. Cada plano vale para um PC. Formatou ou trocou? Fale com o suporte.</span></li>
     </ol>
     <div class="fotos-conta reveal">
       <figure class="moldura"><div class="barra"><i></i><i></i><i></i></div><img src="img/site/entrada.jpg" alt="Tela de entrada do Vexor Optimizer" onerror="this.outerHTML='<div class=sem-foto>captura em preparo · entrada</div>'" width="1920" height="1080"></figure>
-      <figure class="moldura"><div class="barra"><i></i><i></i><i></i></div><img src="img/site/conta.jpg" alt="Menu Conta do Vexor, com a licença e a versão" onerror="this.outerHTML='<div class=sem-foto>captura em preparo · conta</div>'" width="1920" height="1080"></figure>
+      <figure class="moldura"><div class="barra"><i></i><i></i><i></i></div><img src="img/site/planos.jpg" alt="Janela de planos do Vexor: 30 dias, 6 meses e 1 ano" onerror="this.outerHTML='<div class=sem-foto>captura em preparo · planos</div>'" width="1920" height="1080"></figure>
     </div>
   </div>
   <div class="valid reveal"><span>Planos de 30 dias, 6 meses e 1 ano</span><span>Pagamento pela Hotmart</span><span>Aviso 7 dias antes de vencer</span><span>Entrar com o Google</span><span>Esqueci a senha por código no e-mail</span></div>
