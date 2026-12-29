@@ -211,6 +211,21 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 #aviso.erro{border-color:var(--ruim)}
 #aviso.erro .ic{color:var(--ruim)}
 
+.periodo{display:flex;gap:8px;margin-top:14px}
+.periodo .bt[aria-pressed=true]{border-color:var(--gelo);background:var(--gelo-soft);color:var(--gelo)}
+
+/* uso: o que as pessoas abrem e quem foi ate a compra */
+#uso{width:100%;max-width:640px;height:calc(100dvh - 28px);max-height:none;margin:auto auto 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+#uso .topo{display:flex;align-items:center;justify-content:space-between}
+#uso h2{font-size:21px;font-weight:700}
+#uso h3{margin-top:28px;font-size:16px;font-weight:700}
+#uso p{margin-top:4px;color:var(--muted);font-size:14px}
+#uso table{width:100%;margin-top:10px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#uso th{padding:6px 0;font-size:13px;font-weight:400;color:var(--muted);text-align:right}
+#uso td{padding:9px 0;border-top:1px solid var(--line);text-align:right}
+#uso th:first-child,#uso td:first-child{text-align:left}
+#uso th:not(:first-child),#uso td:not(:first-child){width:72px}
+
 @media (max-width:359px){.pe .bt,.ferramentas .bt{padding-inline:10px}}
 
 @media (min-width:1000px){
@@ -250,6 +265,8 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   #detalhe[open]~#nenhuma{display:none}
 
   #aviso{inset:12px 12px auto}
+  #uso{max-width:980px;height:auto;max-height:calc(100dvh - 60px);margin:auto;padding:26px;border-radius:20px;border:1px solid var(--line-2)}
+  #uso .lados{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
   #pergunta{width:440px;margin:auto;padding:26px;border-radius:20px;border:1px solid var(--line-2)}
   #pergunta .fim{display:flex;justify-content:flex-end}
   #pergunta .fim .bt{min-height:44px;min-width:120px}
@@ -281,6 +298,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.4 7.6v.1"/></symbol>
   <symbol id="i-email" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7.5l8 6 8-6"/></symbol>
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-uso" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
   <symbol id="i-menos" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
 </svg>
@@ -300,7 +318,8 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   <header>
     <span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
     <h1>Contas</h1>
-    <button id="teste" role="switch" aria-checked="false"><span>Teste de 12 horas<small id="teste-txt"></small></span><span class="trilho"></span></button>
+    <button id="teste" role="switch" aria-checked="false"><span>Teste de 12 horas (só até a 1.58)<small id="teste-txt"></small></span><span class="trilho"></span></button>
+    <button class="bt s" id="ver-uso" title="Uso"><svg class="ic" aria-hidden="true"><use href="#i-uso"/></svg><span>Uso</span></button>
     <button class="bt s" id="atualizar" title="Atualizar"><svg class="ic" aria-hidden="true"><use href="#i-atualizar"/></svg><span>Atualizar</span></button>
     <button class="bt s" id="sair" title="Sair"><svg class="ic" aria-hidden="true"><use href="#i-sair"/></svg><span>Sair</span></button>
   </header>
@@ -319,6 +338,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   </div>
 </div>
 
+<dialog id="uso" aria-labelledby="uso-titulo"></dialog>
 <dialog id="pergunta" aria-labelledby="pergunta-titulo"></dialog>
 <div id="aviso" role="status" popover="manual"></div>
 
@@ -327,7 +347,8 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   'use strict';
   var URL_BASE = 'https://hgahnrhrsvmrecxeyhmo.supabase.co', PUBLICA = 'sb_publishable_5cMzLXyf2BShqraqOuixNg_MJgqG8ab';
   var VALIDADES = [['12h', '12 horas'], ['24h', '24 horas'], ['30d', '30 dias'], ['6m', '6 meses'], ['1a', '1 ano'], ['vitalicia', 'vitalícia']];
-  var FILTROS = [['aguardando', 'Aguardando'], ['teste', 'Em teste'], ['ativa', 'Ativas'], ['bloqueada', 'Bloqueadas'], ['', 'Todas']];
+  var FILTROS = [['', 'Todas'], ['ativa', 'Ativas'], ['vencida', 'Vencidas'], ['semchave', 'Sem chave'], ['bloqueada', 'Bloqueadas']];
+  var MENUS = { otimizacoes: 'Otimização no Windows', debloat: 'Debloat', saude: 'Saúde do PC', acao: 'Precisa de ação', ok: 'Já otimizado', turbo: 'Modo Turbo', limpeza: 'Limpeza', programas: 'Otimização de Apps', inicializacao: 'Apps de Inicialização', essenciais: 'Apps Essenciais', desinstalar: 'Desinstalar Apps', correcoes: 'Correções', seguranca: 'Segurança', backup: 'Backup e Histórico', atalhos: 'Atalhos do Windows', deus: 'Modo Deus', fundo: 'Plano de fundo', internet: 'Rede e Conexão', disco: 'Disco e interrupções', mapa: 'Mapa do disco', drivers: 'Atualizações', desempenho: 'Desempenho', sensores: 'Sensores', hardware: 'Hardware', comparar: 'Comparar peças', upgrade: 'Dicas de Upgrade', monitor: 'Monitor', overlay: 'Overlay em Jogos', lcd: 'LCD', testes: 'Central de testes', benchmark: 'Benchmark', mira: 'Centro de Mira', treino: 'Treino de Mira', mouse: 'Mouse', rgb: 'RGB', saturacao: 'Saturação no Jogo', ping: 'Ping e rota', fans: 'Fans', nvidia: 'Otimização no NVIDIA', adrenaline: 'Otimização no Adrenaline (AMD)', bios: 'Otimização da BIOS', exportar: 'Exportar' };
   var ERROS = {
     'nao-admin': 'Esta conta não é a do administrador.', 'conta': 'A conta mudou ou não pode ser alterada. Atualize a lista.',
     'quantidade': 'Gere de 1 a 20 chaves por vez.', 'validade': 'Validade inválida.', 'confirmar-antes': 'Confirme a conta antes de gerar as chaves.',
@@ -335,7 +356,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     'ja-vitalicia': 'Esta chave já é vitalícia.', 'nao-ativada': 'A chave ainda não foi ativada: o prazo só começa quando ela for usada.'
   };
   var $ = function (id) { return document.getElementById(id); };
-  var dados = { contas: [], teste_ativo: null }, filtro = 'aguardando', aberta = null, gravando = false, pedido = 0, relogio, digitando;
+  var dados = { contas: [], teste_ativo: null }, filtro = '', aberta = null, gravando = false, pedido = 0, relogio, digitando;
   var aviso = $('aviso');
   var pc = matchMedia('(min-width:1000px)');
 
@@ -412,7 +433,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   function mostrarEntrada(texto) {
     document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
     dados = { contas: [], teste_ativo: null };
-    $('busca').value = ''; $('lista').textContent = ''; $('detalhe').textContent = ''; $('pergunta').textContent = '';
+    $('busca').value = ''; $('lista').textContent = ''; $('uso').textContent = ''; $('detalhe').textContent = ''; $('pergunta').textContent = '';
     $('painel').hidden = true; $('entrar').hidden = false; $('erro-entrar').textContent = texto || '';
   }
 
@@ -426,11 +447,18 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   }
   function falta(t) { return new Date(t) - Date.now(); }
   function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
-  function emTeste(c) { return c.situacao === 'aguardando' && !c.teste_repetido && !!c.teste_vence_em && falta(c.teste_vence_em) > 0; }
-  function aba(c) { return emTeste(c) ? 'teste' : c.situacao; }   // o teste terminou: volta para Aguardando
+  function emTeste(c) { return !gratis(c) && c.situacao === 'aguardando' && !c.teste_repetido && !!c.teste_vence_em && falta(c.teste_vence_em) > 0; }
+  // da 1.59 em diante a conta sem plano usa o Inicio e o diagnostico, sem prazo
+  function gratis(c) { var v = /^(\d+)\.(\d+)/.exec(c.versao_app || ''); return c.situacao === 'aguardando' && !!v && (+v[1] > 1 || (+v[1] === 1 && +v[2] >= 59)); }
+  function aba(c) {   // as mesmas do Gerenciar contas do programa
+    if (c.situacao === 'bloqueada' || c.admin) return c.admin ? 'ativa' : 'bloqueada';
+    var e = c.chaves.map(function (k) { return estado(k)[0]; });
+    return e.includes('Em uso') || e.includes('Livre') ? 'ativa' : e.includes('Vencida') ? 'vencida' : 'semchave';
+  }
   function situacao(c) {   // etiqueta, cor, icone e o tempo que importa na lista
     if (c.situacao === 'ativa') return ['Ativa', 'ok', 'certo'].concat(resumoChaves(c));
     if (c.situacao === 'bloqueada') return ['Bloqueada', 'ruim', 'bloqueio', ''];
+    if (gratis(c)) return ['Sem plano', '', 'certo', 'criada há ' + duracao(falta(c.criada_em))];
     if (!c.teste_vence_em) return ['Aguardando', 'warn', 'relogio', 'criada há ' + duracao(falta(c.criada_em))];
     var resta = falta(c.teste_vence_em), quando = (resta > 0 ? 'faltam ' : 'há ') + duracao(resta);
     if (c.teste_repetido) return ['Repetiu o teste', 'alerta', 'alerta', 'criada há ' + duracao(falta(c.criada_em))];
@@ -450,6 +478,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   function recado(c) {   // o que o dono precisa saber antes de agir: cor, icone, titulo, detalhe
     if (c.situacao === 'bloqueada') return ['ruim', 'bloqueio', 'Conta bloqueada', 'Não entra em nenhuma máquina até você desbloquear.'];
     if (c.situacao !== 'aguardando') return null;
+    if (gratis(c)) return ['', 'certo', 'Conta sem plano', 'Usa o Início e o diagnóstico. Quem compra pela Hotmart é liberado sozinho; confirme só para gerar uma chave à mão.'];
     if (c.teste_repetido) return ['ruim', 'alerta', 'Alerta: repetiu o teste', 'O computador desta pessoa já usou o teste de 12 horas com outra conta.'];
     if (!c.teste_vence_em) return ['warn', 'relogio', 'Esperando a sua confirmação', 'Criada há ' + duracao(falta(c.criada_em)) + ', sem teste. Só entra depois que você confirmar.'];
     var resta = falta(c.teste_vence_em);
@@ -466,7 +495,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     return 'Olá' + (c.nome ? ', ' + c.nome : '') + '!\r\n\r\n' + (uma ? 'Sua chave' : 'Suas chaves') + ' do Vexor Optimizer:\r\n\r\n' +
       chaves.map(function (k) { return k.codigo + ' (' + nomeValidade(k.validade) + ')\r\n'; }).join('') +
       '\r\nComo usar: abra o Vexor Optimizer, entre na sua conta e digite a chave na tela Esta máquina ainda não foi liberada.' +
-      '\r\nCada chave libera uma máquina. O prazo começa a contar quando a chave é ativada.\r\n';
+      '\r\nCada chave libera uma máquina. O prazo de uma chave nova só começa quando ela é ativada.\r\n';
   }
   // ---- tela ----
   function abrirPainel() { $('entrar').hidden = true; $('painel').hidden = false; }
@@ -497,7 +526,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     if (dados.teste_ativo === null) return;   // carregando ou com erro: nao ha o que mostrar
     var focada = document.activeElement.dataset.id;
     $('teste').disabled = false; $('teste').ariaChecked = String(!!dados.teste_ativo);
-    $('teste-txt').textContent = dados.teste_ativo ? 'Ligado: conta nova entra na hora' : 'Desligado: conta nova espera você';
+    $('teste-txt').textContent = dados.teste_ativo ? 'Ligado, só até a versão 1.58' : 'Desligado, só até a versão 1.58';
     var busca = $('busca').value.trim().toLowerCase().replace(/^@/, '');
     FILTROS.forEach(function (f, i) {
       var b = $('filtros').children[i];
@@ -520,8 +549,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     if (busca && vistas.length) $('lista').prepend(el('p', { className: 'achados', textContent: plural(vistas.length, 'conta encontrada', 'contas encontradas') + ' em todas as situações' }));
     if (!vistas.length) $('lista').append(busca ?
       vazio('buscar', 'Nenhuma conta encontrada', 'A busca olha nome, e-mail, Instagram e código da chave.', botao('Limpar busca', '', function () { $('busca').value = ''; desenhar(); $('busca').focus(); })) :
-      filtro === 'aguardando' ? vazio('certo', 'Ninguém aguardando', 'Quem terminou o teste, ou entrou sem ele, aparece aqui para você liberar.') :
-      filtro === 'teste' ? vazio('relogio', 'Ninguém em teste', 'Quando o teste termina, a conta vai para Aguardando.') : vazio('buscar', 'Nenhuma conta nesta situação'));
+      filtro === 'semchave' ? vazio('certo', 'Ninguém sem chave', 'Contas que ainda não compraram aparecem aqui.') : vazio('buscar', 'Nenhuma conta nesta situação'));
     marcar();
     if (focada) focarLinha(focada);
     if ($('detalhe').open) desenharDetalhe();
@@ -676,6 +704,51 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     else if ($('detalhe').open) $('titulo').focus({ preventScroll: true });   // o botao usado foi redesenhado
   }
   function copiar(t, ok) { navigator.clipboard.writeText(t).then(function () { avisar(ok); }, function () { avisar('Não foi possível copiar.', true); }); }
+
+  // ---- uso: menus abertos, planos vistos e cliques em Comprar (supabase/uso.sql) ----
+  function tabela(titulo, colunas, linhas) {
+    var cab = el('tr', {}), corpo = el('tbody', {});
+    [titulo].concat(colunas).forEach(function (c) { cab.append(el('th', { scope: 'col', textContent: c })); });
+    linhas.forEach(function (l) { var tr = el('tr', {}); l.forEach(function (v) { tr.append(el('td', { textContent: v })); }); corpo.append(tr); });
+    return el('table', {}, el('thead', {}, cab), corpo);
+  }
+  async function verUso(dias) {
+    var d = $('uso'), r;
+    if (!d.open) d.showModal();
+    d.ariaBusy = 'true';
+    try { r = await chamar('admin_uso', { p_dias: dias }); } catch (e) { if (sessao()) { avisar(e.message, true); if (!d.childElementCount) d.close(); } return; } finally { d.ariaBusy = 'false'; }
+    var periodo = el('div', { className: 'periodo' });
+    [[7, '7 dias'], [30, '30 dias'], [90, '90 dias']].forEach(function (p) { periodo.append(el('button', { type: 'button', className: 'bt', ariaPressed: String(p[0] === dias), onclick: function () { verUso(p[0]); } }, p[1])); });
+    var de = function (ev, plano) {   // [alvo, pessoas, vezes], do mais aberto para o menos
+      return r.linhas.filter(function (l) { return l.evento === ev && l.com_plano === plano; }).sort(function (a, b) { return b.pessoas - a.pessoas || b.vezes - a.vezes; });
+    };
+    var total = function (ev) { return r.totais.find(function (t) { return t.evento === ev && !t.com_plano; }) || { pessoas: 0, vezes: 0 }; };
+    var nome = function (a) { return a === 'inicio' ? 'Início' : a === 'conta' ? 'Conta' : a === 'entrada' ? 'Tela de entrada' : MENUS[a] || a; };
+    var lista = function (ev, plano, como) { return de(ev, plano).map(function (l) { return [como(l.alvo), l.pessoas, l.vezes]; }); };
+    var menus = function (titulo, texto, plano) {
+      var l = lista('menu', plano, nome), vistos = de('menu', plano).map(function (x) { return x.alvo; });
+      var nunca = Object.keys(MENUS).filter(function (m) { return vistos.indexOf(m) < 0; }).map(nome);
+      return el('section', {}, el('h3', { textContent: titulo }), el('p', { textContent: texto }),
+        l.length ? tabela('Menu', ['Pessoas', 'Vezes'], l) : el('p', { textContent: 'Ninguém abriu um menu neste período.' }),
+        l.length && nunca.length ? el('p', { textContent: 'Ninguém abriu: ' + nunca.join(', ') + '.' }) : null);
+    };
+    var vendas = r.compras.reduce(function (n, c) { return n + c.vendas; }, 0), planos = total('planos'), foi = total('hotmart');
+    var origem = lista('planos', false, nome), qual = lista('hotmart', false, nomeValidade);
+    d.replaceChildren(
+      el('div', { className: 'topo' }, el('h2', { id: 'uso-titulo', textContent: 'Uso do Vexor' }),
+        el('button', { type: 'button', className: 'bt s', title: 'Fechar', onclick: function () { d.close(); } }, icone('fechar'), el('span', { className: 'so-leitor', textContent: 'Fechar' }))),
+      periodo,
+      el('h3', { textContent: 'Do interesse à compra' }), el('p', { textContent: 'Pessoas sem plano. Ir para a Hotmart não garante que a página abriu.' }),
+      tabela('Etapa', ['Pessoas', 'Vezes'], [['Viram os planos', planos.pessoas, planos.vezes], ['Foram para a Hotmart', foi.pessoas, foi.vezes]]),
+      el('p', { textContent: 'Compras pagas no período: ' + vendas + (vendas ? ' (' + r.compras.map(function (c) { return c.vendas + ' de ' + nomeValidade(c.validade); }).join(', ') + ')' : '') + '.' }),
+      el('div', { className: 'lados' },
+        origem.length ? el('section', {}, el('h3', { textContent: 'De onde abriram os planos' }), tabela('Menu', ['Pessoas', 'Vezes'], origem)) : null,
+        qual.length ? el('section', {}, el('h3', { textContent: 'Plano escolhido' }), tabela('Plano', ['Pessoas', 'Vezes'], qual)) : null),
+      el('div', { className: 'lados' },
+        menus('Menus: quem não tem plano', 'O que desperta interesse.', false),
+        menus('Menus: clientes', 'O que quem pagou usa.', true)));
+  }
+  $('ver-uso').onclick = function () { verUso(30); };
 
   $('google').onclick = entrar;
   $('atualizar').onclick = function () { fazer(this, null, null, 'Lista atualizada.'); };
