@@ -107,7 +107,7 @@ img{display:block;max-width:100%;height:auto}
 .quadro ol li{counter-increment:q}.quadro ol li::before{content:counter(q)}
 .quadro .nota{margin-top:auto;background:var(--gelo-soft);border:1px solid var(--gelo-line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5;color:var(--muted)}
 .quadro .nota b{display:block;color:var(--text);font-size:15px;margin-bottom:3px}
-#conta,#planos{border-top:1px solid var(--line)}
+#planos{border-top:1px solid var(--line)}
 .plano{position:relative}
 .plano .preco{margin-top:12px;font-size:42px;font-weight:800;line-height:1.1}.plano .preco small{font-size:20px;font-weight:700}
 .plano .bt{margin-top:auto}
@@ -133,6 +133,32 @@ img{display:block;max-width:100%;height:auto}
 .valid{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
 .valid span{font:600 12.5px var(--f-mono);color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:6px 12px}
 
+/* feedbacks */
+.ganhos{margin-top:42px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ganho{background:radial-gradient(120% 80% at 50% 0,rgba(91,227,138,.13),transparent 70%),var(--panel);border:1px solid rgba(91,227,138,.35);border-radius:20px;padding:24px}
+.ganho b{display:block;font-size:30px;font-weight:800;line-height:1.15;color:var(--ok)}
+.ganho b small{font-size:17px;font-weight:700}
+.ganho p{margin-top:8px;font-size:15px;line-height:1.5}.ganho span{display:block;margin-top:8px;color:var(--muted);font-size:14px}
+.falas{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fala{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.fala h3{font-size:17px;line-height:1.35;color:var(--gelo)}
+.fala blockquote{margin:12px 0 18px;font-size:15px;line-height:1.6}
+.fala figcaption{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}.fala figcaption b{color:var(--text)}
+/* o botao Ver: details do navegador, sem script. Altura do texto fixa por linha de cartoes:
+   abrir um nao estica os vizinhos nem tira o botao de baixo do mouse */
+@media (min-width:981px){.falas{align-items:start}
+.fala:nth-child(-n+3) h3{min-height:2.7em}.fala:nth-child(-n+3) blockquote{min-height:8em}.fala:nth-child(n+4) blockquote{min-height:6.4em}}
+.fala details{margin-top:16px;interpolate-size:allow-keywords}
+.fala summary{display:inline-flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font-weight:700;font-size:14px;padding:9px 16px;border:1px solid var(--line-2);border-radius:10px}
+.fala summary::-webkit-details-marker{display:none}
+.fala summary:hover{border-color:var(--gelo-line)}
+.fala summary::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid var(--gelo);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.fala details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.fala .fecha,.fala details[open] .abre{display:none}.fala details[open] .fecha{display:inline}
+.fala details::details-content{height:0;overflow:clip;transition:height .35s ease,content-visibility .35s allow-discrete}
+.fala details[open]::details-content{height:auto}
+.fala details img{width:100%;margin-top:14px;border:1px solid var(--line);border-radius:14px}
+.obs{margin-top:22px;color:var(--muted);font-size:14px;max-width:80ch}
 /* baixar */
 .baixar{margin-top:36px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}
@@ -162,7 +188,7 @@ footer a{color:var(--muted)}footer .dir{margin-left:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 
 @media (max-width:980px){
-  .dest,.dest.inv,.conta,.baixar,.quadros,.inclui{grid-template-columns:1fr}
+  .dest,.dest.inv,.conta,.baixar,.quadros,.inclui,.ganhos,.falas{grid-template-columns:1fr}
   .inclui>div+div{border-left:0;border-top:1px solid var(--line)}
   .dest.inv .dest-txt{order:0}
   .passos{grid-template-columns:repeat(2,1fr)}
@@ -307,7 +333,7 @@ footer a{color:var(--muted)}footer .dir{margin-left:auto}
 <header class="topo"><div class="wrap">
   <a class="marca" href="#inicio" aria-label="Vexor Optimizer"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9h6l5 13 5-13h6L23 31h-6z" fill="#FF2BD6" opacity=".7" transform="translate(-1.2 0)"/><path d="M9 9h6l5 13 5-13h6L23 31h-6z" fill="#2BE0FF" opacity=".7" transform="translate(1.2 0)"/><path d="M9 9h6l5 13 5-13h6L23 31h-6z" fill="#33FF33"/><rect x="11" y="25" width="18" height="2.2" rx="1" fill="#0E0F11"/></svg><span><b>VEXOR</b><small>OPTIMIZER</small></span></a>
   <nav class="menu" aria-label="Seções">
-    <a href="#como">Como funciona</a><a href="#seguranca">Segurança</a><a href="#conta">Conta</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a>
+    <a href="#como">Como funciona</a><a href="#seguranca">Segurança</a><a href="#feedbacks">Feedbacks</a><a href="#conta">Conta</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a>
   </nav>
   <a class="bt" href="#baixar">Baixar</a>
 </div></header>
@@ -402,6 +428,26 @@ footer a{color:var(--muted)}footer .dir{margin-left:auto}
       <ul><li>Não vendemos os seus dados</li><li>Não vemos a sua senha</li><li>Não recebemos os dados do seu cartão</li></ul>
       <div class="nota"><b>O que a conta guarda</b>E-mail, nome, Instagram (se você informar), licença, compra, código e nome do PC e os menus que você abre. <a href="privacidade.html">Ver a política</a>.</div></article>
   </div>
+</div></section>
+
+<section class="sec alt" id="feedbacks"><div class="wrap">
+  <div class="cab reveal"><div class="eyebrow">Feedbacks</div><h2>O que mudou no PC de quem já usou.</h2>
+  <p>Mensagens que recebemos no Instagram, com o ganho que cada pessoa contou.</p></div>
+  <div class="ganhos">
+    <div class="ganho reveal"><b>70 → quase 200 <small>FPS</small></b><p>No GTA RP, depois de otimizar com o Vexor.</p><span>Nicolas</span></div>
+    <div class="ganho reveal"><b>3,6 → 2 <small>GB</small></b><p>De memória RAM em uso. Sozinho, ele não conseguia baixar de 3,6 GB.</p><span>Matheus, no notebook</span></div>
+    <div class="ganho reveal"><b>Menos de 2 <small>minutos</small></b><p>Para ativar de 30 a 40 ajustes que ainda faltavam no Windows.</p><span>Matheus, no notebook</span></div>
+  </div>
+  <div class="falas">
+    <figure class="fala reveal"><h3>Mais FPS no GTA RP</h3><blockquote>“Passando aqui só pra falar que tá muito bravo mesmo seu trampo! Deu uma melhorada absurda do meu PC, saindo de 70 FPS pra quase 200 no GTA RP.”</blockquote><figcaption><b>Nicolas</b></figcaption><details><summary><span class="abre">Ver a mensagem</span><span class="fecha">Fechar</span></summary><img src="img/feedbacks/nicolas.jpg" alt="Mensagem que o Nicolas mandou no Instagram" loading="lazy" width="374" height="300"></details></figure>
+    <figure class="fala reveal"><h3>Mais FPS e programas abrindo mais rápido</h3><blockquote>“Achei a ferramenta muito interessante, ainda mais pelo ganho de FPS em jogos e velocidade para iniciar os programas e jogos. O resultado que tive foi surreal. […] E obrigado pelo ótimo atendimento.”</blockquote><figcaption><b>João</b></figcaption><details><summary><span class="abre">Ver a mensagem</span><span class="fecha">Fechar</span></summary><img src="img/feedbacks/joao.jpg" alt="Mensagem que o João mandou no Instagram" loading="lazy" width="320" height="384"></details></figure>
+    <figure class="fala reveal"><h3>Fez o que semanas de ajuste manual não fizeram</h3><blockquote>“Passei semanas otimizando o meu notebook sozinho, porque todos os apps de otimização falavam tudo e entregavam nada. […] Melhor app de otimização que eu já usei, esse falou e entregou tudo.”</blockquote><figcaption><b>Matheus</b> · notebook</figcaption><details><summary><span class="abre">Ver a mensagem</span><span class="fecha">Fechar</span></summary><img src="img/feedbacks/matheus.jpg" alt="Mensagem que o Matheus mandou no Instagram" loading="lazy" width="390" height="571"><img src="img/feedbacks/matheus-ram.jpg" alt="Mensagem que o Matheus mandou no Instagram" loading="lazy" width="320" height="470"></details></figure>
+    <figure class="fala reveal"><h3>Fácil de usar e com volta</h3><blockquote>“Uma ferramenta completa, intuitiva e com um custo-benefício incrível. […] Outro diferencial é a possibilidade de reverter as otimizações, trazendo mais segurança ao usuário.”</blockquote><figcaption><b>Jhean</b></figcaption><details><summary><span class="abre">Ver a mensagem</span><span class="fecha">Fechar</span></summary><img src="img/feedbacks/jhean.jpg" alt="Mensagem que o Jhean mandou no Instagram" loading="lazy" width="362" height="490"></details></figure>
+    <figure class="fala reveal"><h3>Achou mais o que melhorar</h3><blockquote>“Melhorou sim! Tinha rodado o [outro otimizador] antes, mas não tinha tantos pontos de melhora como no Vexor.”</blockquote><figcaption><b>Seguidor do Instagram</b></figcaption><details><summary><span class="abre">Ver a mensagem</span><span class="fecha">Fechar</span></summary><img src="img/feedbacks/seguidor-1.jpg" alt="Mensagem recebida no Instagram, com o nome do outro programa coberto" loading="lazy" width="354" height="184"></details></figure>
+    <figure class="fala reveal"><h3>Nota 100 e recomendação</h3><blockquote>“Recomendo, hein, rapaziada, dá uma passada lá.”</blockquote><figcaption><b>Seguidor do Instagram</b> · em um story</figcaption><details><summary><span class="abre">Ver a mensagem</span><span class="fecha">Fechar</span></summary><img src="img/feedbacks/seguidor-2.jpg" alt="Story com o Vexor aberto na tela e a nota 100" loading="lazy" width="394" height="630"></details></figure>
+  </div>
+  <p class="obs reveal">Os números foram contados por quem enviou a mensagem, não medidos por nós. O ganho muda de um PC para outro: depende das peças, do jogo e de como o Windows estava. Mensagens com cortes e digitação corrigida.</p>
+  <div class="acoes reveal"><a class="bt" href="#baixar">Fazer o diagnóstico grátis</a><a class="bt o" href="https://www.instagram.com/stories/highlights/18197356135391921/">Ver as mensagens no Instagram</a></div>
 </div></section>
 
 <section class="sec" id="conta"><div class="wrap">
