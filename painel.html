@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0E0F11">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://hgahnrhrsvmrecxeyhmo.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://hgahnrhrsvmrecxeyhmo.supabase.co; img-src https://eurodrigofernandes.github.io; base-uri 'none'; form-action 'none'">
 <!-- So a chave publica do Supabase. Quem protege e o banco: projeto\supabase\painel.sql confere o administrador a cada chamada. -->
 <style>
 :root{
@@ -116,6 +116,7 @@ header .bt+.bt{margin:0 -12px 0 -8px}
 .conta .contato,.conta .quando{font-size:13px;color:var(--muted)}
 .conta .quando{text-align:right;justify-self:end}
 .conta .quando.pend{color:var(--warn)} .conta .quando.crit{color:var(--ruim)}
+.conta .quando .ic{width:15px;height:15px;margin-right:5px;vertical-align:-3px;color:var(--ok)}
 .conta .etq{justify-self:end}
 .conta .etq.ok{padding:0;background:none}
 .conta:focus-visible{outline-offset:-3px;border-radius:10px}
@@ -159,6 +160,8 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 .recado .ic{margin-top:1px;color:var(--muted)}
 .recado b{display:block;font-weight:600}
 .recado span{color:var(--muted);font-size:14px}
+.recado .mandou,#pergunta .mandou{display:flex;gap:6px;margin-top:6px;color:var(--ok);font-size:14px;overflow-wrap:anywhere}
+.recado .mandou.mandou .ic,#pergunta .mandou .ic{flex:none;width:18px;height:18px;margin-top:1px;color:var(--ok)}
 .recado.pend .ic,.recado.pend b{color:var(--warn)}
 .recado.crit{background:rgba(255,122,122,.1);box-shadow:inset 0 0 0 1px rgba(255,122,122,.4)}
 .recado.crit .ic,.recado.crit b{color:var(--ruim)}
@@ -213,7 +216,8 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 #pergunta h2{font-size:19px;line-height:1.3;font-weight:700}
 #pergunta p{margin-top:6px;color:var(--muted);overflow-wrap:anywhere}
 #pergunta pre{max-height:38dvh;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg);font:14px/1.5 inherit;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
-#pergunta .fim .bt:nth-child(3){grid-column:1/-1}
+#pergunta iframe{display:block;width:100%;height:44dvh;margin:14px 0 0;border:0;border-radius:12px;background:#fff}
+#pergunta .fim .bt:nth-child(3):last-child{grid-column:1/-1}
 #pergunta{max-height:calc(100dvh - 28px);overflow:auto}
 .opcoes small{display:block;font-size:12px;font-weight:400;color:var(--muted);text-align:center}
 .venda{margin-top:12px;padding:13px 14px;border-radius:12px;background:var(--panel)}
@@ -233,7 +237,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 .passos .bt{padding:0;min-height:48px}
 .passos input{height:48px;min-width:0;border-radius:12px;border:1px solid var(--borda);background:var(--bg);text-align:center;font-size:18px;font-weight:600;appearance:textfield;-moz-appearance:textfield}
 .passos input::-webkit-inner-spin-button{appearance:none}
-#pergunta .fim{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+#pergunta .fim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
 #pergunta .fim .bt{min-height:50px}
 
 /* aviso logo acima do rodape no celular (nome e acao principal ficam a vista); no alto na confirmacao e no computador */
@@ -302,7 +306,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   #uso{max-width:980px;height:auto;max-height:calc(100dvh - 60px);margin:auto;padding:26px;border-radius:20px;border:1px solid var(--line-2)}
   #uso .lados{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
   #pergunta{width:440px;margin:auto;padding:26px;border-radius:20px;border:1px solid var(--line-2)}
-  #pergunta .fim{display:flex;justify-content:flex-end}
+  #pergunta .fim{display:flex;flex-wrap:wrap;justify-content:flex-end}
   #pergunta .fim .bt{min-height:44px;min-width:120px}
 }
 @media (min-width:1240px){   /* cabem as chaves e os dados lado a lado */
@@ -394,6 +398,11 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
     'nao-admin': 'Esta conta não é a do administrador.', 'conta': 'A conta mudou ou não pode ser alterada. Atualize a lista.',
     'quantidade': 'Gere de 1 a 20 chaves por vez.', 'validade': 'Validade inválida.', 'confirmar-antes': 'Confirme a conta antes de gerar as chaves.',
     'chave': 'Chave não encontrada ou já revogada.', 'venda': 'Esta venda já foi entregue ou cancelada. Toque em Atualizar.', 'revogada': 'Esta chave foi revogada.', 'sem-maquina': 'Esta chave não está em nenhuma máquina.',
+    'email-conta': 'Esta conta não tem um e-mail válido.', 'email-sem-chave': 'O envio direto não está ligado no servidor. Use o botão App de e-mail.',
+    'email-chave': 'O Resend recusou a chave de envio ou o domínio. Confira no painel do Resend. Por enquanto, use o botão App de e-mail.',
+    'email-limite': 'O limite de envios do Resend acabou por hoje. Tente amanhã ou use o botão App de e-mail.', 'email-recusado': 'O Resend não aceitou mandar para este endereço.',
+    'email-falhou': 'O e-mail não saiu: o serviço de envio falhou. Tente de novo ou use o botão App de e-mail.',
+    'email-duvida': 'A conexão caiu no meio. Antes de tentar de novo, veja no painel do Resend se o e-mail saiu.',
     'ja-vitalicia': 'Esta chave já é vitalícia.', 'nao-ativada': 'A chave ainda não foi ativada: o prazo só começa quando ela for usada.'
   };
   var $ = function (id) { return document.getElementById(id); };
@@ -455,21 +464,22 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   // duvida = o servidor pode ter gravado mesmo sem a resposta chegar
   function falha(texto, duvida) { return Object.assign(new Error(texto), { duvida: duvida }); }
   async function chamar(funcao, corpo) {
-    var r, txt, j = null;
+    var r, txt, cod, j = null;
     try {
       if (sessao() && sessao().fim < Date.now() + 60000) await renovar();
       if (!sessao()) { mostrarEntrada('Sua sessão terminou. Entre de novo.'); throw new Error('Sua sessão terminou.'); }
-      r = await fetch(URL_BASE + '/rest/v1/rpc/' + funcao, {
+      r = await fetch(URL_BASE + (funcao === 'email' ? '/functions/v1/' : '/rest/v1/rpc/') + funcao, {
         method: 'POST', signal: AbortSignal.timeout(20000), headers: { apikey: PUBLICA, Authorization: 'Bearer ' + sessao().a, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
       txt = await r.text();
     } catch (e) { throw semRede(e) ? falha('Sem conexão com o servidor de contas.', true) : e; }
     try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
     if (r.ok) return j;
-    if (r.status === 401 || (j && j.message === 'nao-admin')) {
+    cod = j && (j.message || (j.r === 'nao-admin' ? j.r : 'email-' + j.r));   // a funcao email responde { r }
+    if (r.status === 401 || cod === 'nao-admin') {
       guardar(null);
       mostrarEntrada(r.status === 401 ? 'Sua sessão terminou. Entre de novo.' : ERROS['nao-admin']);
     }
-    throw falha((j && ERROS[j.message]) || 'O servidor de contas recusou (HTTP ' + r.status + ').', r.status >= 500);
+    throw falha(ERROS[cod] || 'O servidor de contas recusou (HTTP ' + r.status + ').', !ERROS[cod] && r.status >= 500);
   }
   function mostrarEntrada(texto) {
     document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
@@ -541,7 +551,7 @@ const ORDENS = {
   // ---- textos ----
   function conta(p) {   // do banco para os nomes que as regras usam
     return { id: p.id, nome: p.nome, email: p.email, insta: p.instagram, admin: p.admin, sit: p.situacao, repetiu: p.teste_repetido, versao: p.versao_app || '',
-      prov: p.provedor === 'google' ? 'Google' : 'E-mail e senha', criada: ms(p.criada_em), confirmada: ms(p.confirmada_em), acesso: ms(p.ultimo_acesso), teste: ms(p.teste_vence_em),
+      prov: p.provedor === 'google' ? 'Google' : 'E-mail e senha', criada: ms(p.criada_em), confirmada: ms(p.confirmada_em), acesso: ms(p.ultimo_acesso), teste: ms(p.teste_vence_em), emailEm: ms(p.email_em), emailAssunto: p.email_assunto || '',
       chaves: p.chaves.map(function (k) { return { cod: k.codigo, val: k.validade, pc: k.pc, nome: k.pc_nome, revogada: k.revogada, criada: ms(k.criada_em), ativada: ms(k.ativada_em), vence: ms(k.vence_em) }; }) };
   }
   function data(t) { return t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', '') : ''; }
@@ -557,6 +567,7 @@ const ORDENS = {
       '\r\nComo usar: abra o Vexor Optimizer, entre na sua conta e digite a chave na tela Esta máquina ainda não foi liberada.' +
       '\r\nCada chave libera uma máquina. O prazo de uma chave nova só começa quando ela é ativada.\r\n';
   }
+  function html(t) { return t.replace(/[&<>"']|[^\x00-\x7F]/gu, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x] || '&#' + x.codePointAt(0) + ';'; }); }
   // o mesmo e-mail do programa (AdminLicencas.Convite): sem chave = compre; vencida = renove; valendo = faltam X dias
   function convite(c) {
     var k = principal(c), vence = k && !k.revogada && k.vence, titulo, assunto, abre, fecha;
@@ -575,11 +586,19 @@ const ORDENS = {
       fecha = 'Renove por aqui, pela Hotmart:';
     }
     var sck = BigInt('0x' + c.id.replace(/-/g, '')).toString(32).padStart(26, '0');   // o mesmo Licenca.Sck: a venda volta ligada a esta conta
-    return { titulo: titulo, assunto: assunto, texto: ('Olá' + (c.nome ? ', ' + c.nome : '') + '!\n\n' + abre + '\n\n' + fecha + '\n\n' +
-      PLANOS.map(function (p) { return p[1] + ' - ' + p[2] + '\n' + p[3] + '&sck=' + sck + '\n\n'; }).join('') +
-      'Ao escolher o plano, você vai para a página de pagamento da Hotmart.\n\nDepois do pagamento, abra o Vexor e entre com esta mesma conta (' + c.email +
-      '): a liberação é automática.\n\nFicou com dúvida? Responda este e-mail.\n\nEquipe Vexor Optimizer').replace(/\n/g, '\r\n') };
+    var ola = 'Olá' + (c.nome ? ', ' + c.nome : '') + '!', seguro = 'Ao escolher o plano, você vai para a página de pagamento da Hotmart.';
+    var depois = 'Depois do pagamento, abra o Vexor e entre com esta mesma conta (' + c.email + '): a liberação é automática.\n\nFicou com dúvida? Responda este e-mail.\n\nEquipe Vexor Optimizer';
+    var pars = function (t) { return t.split('\n\n').map(function (x) { return '<p style="margin:0 0 16px;color:#111111;font-size:15px;line-height:1.5">' + html(x) + '</p>'; }).join(''); };
+    return { titulo: titulo, assunto: assunto, texto: (ola + '\n\n' + abre + '\n\n' + fecha + '\n\n' +
+      PLANOS.map(function (p) { return p[1] + ' - ' + p[2] + '\n' + p[3] + '&sck=' + sck + '\n\n'; }).join('') + seguro + '\n\n' + depois).replace(/\n/g, '\r\n'),
+      html: '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background-color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;color:#1B1D21"><tr><td>' +
+        '<img src="https://eurodrigofernandes.github.io/vexor-optimizer/img/email.png" width="600" height="120" alt="Vexor Optimizer" style="display:block;width:100%;max-width:600px;height:auto;border:0;background-color:#0E0F11;color:#FFFFFF;font-size:24px;font-weight:bold"></td></tr><tr><td style="padding:24px">' +
+        '<p style="margin:0 0 16px;color:#111111;font-size:20px;font-weight:bold">' + html(ola) + '</p>' + pars(abre) + '<p style="margin:0 0 12px;color:#111111;font-size:15px;font-weight:bold">' + html(fecha) + '</p>' +
+        PLANOS.map(function (p) {
+          return '<p style="margin:0 0 10px"><a href="' + html(p[3] + '&sck=' + sck) + '" style="display:block;padding:14px 18px;background-color:#33E05A;color:#0B0C0E;font-size:16px;font-weight:bold;text-align:center;text-decoration:none;border-radius:8px">' + html(p[1] + ' por ' + p[2]) + '</a></p>';
+        }).join('') + '<p style="margin:0;font-size:13px;color:#4A4F57;text-align:center">' + html(seguro) + '</p><div style="height:10px"></div>' + pars(depois) + '</td></tr></table>' };
   }
+  function mandou(c) { return 'E-mail enviado em ' + data(c.emailEm) + ': “' + c.emailAssunto + '”'; }
   function abrirEmail(c, assunto, texto) {
     location.href = 'mailto:' + encodeURIComponent(c.email).replace('%40', '@') + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(texto);
   }
@@ -629,7 +648,7 @@ const ORDENS = {
       var b = el('button', { type: 'button', className: 'conta', onclick: function () { abrir(c.id); } },
         el('span', { className: 'nome', textContent: c.nome || c.email }), etiqueta(s[0], s[1], s[2]),
         el('span', { className: 'contato', textContent: [arroba, c.nome ? c.email : ''].filter(Boolean).join(' · ') || 'sem nome' }),
-        el('span', { className: 'quando ' + s[4], textContent: s[3] }));
+        el('span', { className: 'quando ' + s[4] }, c.emailEm ? el('span', { role: 'img', ariaLabel: 'E-mail enviado', title: mandou(c) }, icone('email')) : null, s[3]));
       b.dataset.id = c.id;
       return b;
     }));
@@ -686,6 +705,7 @@ const ORDENS = {
     var h = [[c.criada, 'Conta criada']], ul = el('ul', { className: 'hist' }), tem = det.id === c.id && det.hist;
     if (c.confirmada) h.push([c.confirmada, 'Conta confirmada']);
     if (c.acesso) h.push([c.acesso, 'Último acesso' + (c.versao ? ', versão ' + c.versao : '')]);
+    if (c.emailEm) h.push([c.emailEm, 'E-mail enviado: ' + c.emailAssunto]);
     if (tem) det.hist.forEach(function (x) {
       var k = c.chaves.find(function (y) { return y.cod === x.codigo && y.pc === x.pc; });
       h.push([ms(x.em), (ACAO[x.acao] || x.acao) + (x.pc && /ativada|liberada/.test(x.acao) ? ' ' + (k && k.nome || x.pc) : ''), c.chaves.length > 1 ? x.codigo : '']);
@@ -721,7 +741,7 @@ const ORDENS = {
     var s = situacao(c), k = principal(c), util = k && !k.revogada, gratis = livres(c), pe = el('div', { className: 'pe' });
     var mensagem = function (cl) { return botao('Copiar mensagem', cl, function () { copiar(textoChaves(c, gratis), 'Mensagem copiada. É só colar na conversa.'); }, 'copiar'); };
     var gerarBt = function (texto, cl) { return botao(texto, cl, function () { gerar(this, c); }, 'chave'); };
-    var emailBt = function () { return botao('Enviar e-mail', 'p', function () { convidar(c); }, 'email'); };
+    var emailBt = function (cl) { return botao('Enviar e-mail', cl, function () { convidar(this, c); }, 'email'); };
     var renovarBt = function () { return botao('Renovar', '', function () { renovarChave(this, k); }); };
 
     // o que fazer agora (o mesmo passo() do programa): cor, icone, titulo, texto; os botoes vao no rodape
@@ -732,17 +752,20 @@ const ORDENS = {
       pe.append(botao('Desbloquear', 'p', function () { fazer(this, 'admin_bloquear', { p_conta: c.id, p_bloquear: false }, 'Conta desbloqueada.'); }));
     } else if (s[0] === 'Sem chave') {
       r = ['', 'chave', 'Conta sem chave', (semTeste(c) ? 'Usa só o Início e o diagnóstico.' : emTeste(c) ? 'Na versão ' + (c.versao || 'dela') + ', o teste antigo vai até ' + data(c.teste) + '.' : 'Até a versão 1.58, só entra com uma chave.') + ' Quem compra pela Hotmart é liberado sozinho.'];
-      pe.append(emailBt(), gerarBt('Gerar chaves', '')); noPe = 'gerar';
+      pe.append(emailBt('p'), gerarBt('Gerar chaves', '')); noPe = 'gerar';
     } else if (s[0] === 'Vencida') {
       r = ['crit', 'alerta', 'O plano venceu ' + s[3], 'Venceu em ' + data(k.vence) + '. O PC já perdeu a liberação.'];
-      pe.append(emailBt(), renovarBt());
+      pe.append(emailBt('p'), renovarBt());
     } else if (s[0] === 'Vencendo') {
       r = ['pend', 'relogio', 'Plano vencendo: ' + falta(k.vence), 'Até ' + data(k.vence) + '.' + (k.pc ? '' : ' A chave está fora de qualquer PC, e o prazo dela continua correndo.')];
-      pe.append(emailBt(), renovarBt());
+      pe.append(emailBt('p'), renovarBt());
     } else if (s[3] === 'renovada, aguardando') r = ['', 'certo', 'Renovação garantida', 'A chave atual vai até ' + data(k.vence) + '. Já há uma chave livre para quando ela vencer.'];
     else if (estado(k) === 'livre') {
       r = ['', 'chave', k.ativada ? 'Chave fora de qualquer PC' : 'Chave ainda não usada', k.ativada ? 'O prazo continua correndo' + (k.vence ? ' até ' + data(k.vence) : '') + '. Falta a pessoa ativar no PC novo.' : 'Gerada há ' + dur(Date.now() - k.criada) + '. O prazo só começa quando a pessoa ativar.'];
       pe.append(mensagem('p')); noPe = 'mensagem';
+    } else if (estado(k) === 'em uso' && k.vence) {
+      r = ['', 'certo', 'Plano ativo', 'Até ' + data(k.vence) + ': ' + falta(k.vence) + '.'];
+      pe.append(emailBt(''));
     }
 
     var resta = util && k.vence ? k.vence - Date.now() : 0, resumo = el('dl', { className: 'resumo' });
@@ -776,7 +799,7 @@ const ORDENS = {
       el('div', { className: 'cabeca' }, el('h2', { id: 'titulo', tabIndex: -1, textContent: c.nome || c.email }),
         el('button', { type: 'button', className: 'bt s', title: 'Fechar', onclick: function () { $('detalhe').close(); } }, icone('fechar'), el('span', { className: 'so-leitor', textContent: 'Fechar' })),
         c.nome ? el('p', { className: 'email', textContent: c.email }) : null, contato, r ? null : etiqueta(s[0], s[1], s[2])),
-      r ? el('div', { className: 'recado ' + r[0] }, icone(r[1]), el('div', {}, el('b', { textContent: r[2] }), el('span', { textContent: r[3] }))) : '',
+      r ? el('div', { className: 'recado ' + r[0] }, icone(r[1]), el('div', {}, el('b', { textContent: r[2] }), el('span', { textContent: r[3] }), c.emailEm ? el('p', { className: 'mandou' }, icone('email'), mandou(c)) : null)) : '',
       pe.childElementCount ? pe : '', resumo,
       el('div', { className: 'corpo' }, chaves,
         el('section', { className: 'historico' }, el('h3', { textContent: 'Histórico' }), el('div', { id: 'hist' }, historico(c))), info,
@@ -810,6 +833,8 @@ const ORDENS = {
     return new Promise(function (resolver) {
       var d = $('pergunta'), qtd, val, resposta = null;
       d.replaceChildren(el('h2', { id: 'pergunta-titulo', textContent: titulo }), el('p', { textContent: texto }));
+      if (campos && campos.aviso) d.append(el('p', { className: 'mandou' }, icone('email'), campos.aviso));
+      if (campos && campos.previa) d.append(el('iframe', { sandbox: '', title: 'Prévia do e-mail', srcdoc: campos.previa }));   // isolado: sem script e sem abrir os links
       if (campos && campos.mostrar) d.append(el('pre', { tabIndex: 0, textContent: campos.mostrar }));
       if (campos && campos.validade) {
         val = el('div', { className: 'opcoes' });
@@ -838,7 +863,7 @@ const ORDENS = {
       });
       sim.disabled = true;   // no celular ele nasce embaixo do dedo: o segundo toque de um toque duplo confirmaria sozinho
       setTimeout(function () { sim.disabled = false; }, 700);
-      d.append(el('div', { className: 'fim' }, botao(campos && campos.agir ? 'Agora não' : 'Cancelar', '', function () { d.close(); }), sim, campos && campos.outro ? botao(campos.outro[0], '', campos.outro[1]) : null));
+      d.append(el('div', { className: 'fim' }, botao(campos && campos.agir ? 'Agora não' : 'Cancelar', '', function () { d.close(); }), sim, campos && campos.outro ? botao(campos.outro[0], '', campos.outro[1]) : null, campos && campos.copiar ? botao('Copiar só o texto', '', campos.copiar) : null));
       d.onclose = function () { if (!d.open) resolver(resposta); };   // o aviso de fechar da pergunta anterior pode chegar com esta ja aberta
       d.showModal();
     });
@@ -860,10 +885,18 @@ const ORDENS = {
     perguntar(titulo || 'Mandar a chave', 'Mande esta mensagem para ' + (c.nome || c.email) + '. No e-mail, confira se o remetente é ' + SUPORTE + '.', 'Copiar mensagem',
       { mostrar: t, agir: function () { copiar(t, 'Mensagem copiada. É só colar na conversa.'); }, outro: ['Abrir e-mail', mandar] });
   }
-  function convidar(c) {
+  // mostra a previa e so sai com o toque em Enviar agora; o app de e-mail do celular fica de reserva
+  async function convidar(b, c) {
     var m = convite(c);
-    perguntar(m.titulo, 'Para ' + c.email + '. Assunto: ' + m.assunto + '. Antes de enviar, confira se o remetente é ' + SUPORTE + '.', 'Abrir e-mail',
-      { mostrar: m.texto, agir: function () { abrirEmail(c, m.assunto, m.texto); }, outro: ['Copiar só o texto', function () { copiar(m.texto, 'Mensagem copiada. É só colar na conversa.'); }] });
+    if (!await perguntar(m.titulo, 'Para ' + c.email + '. Assunto: ' + m.assunto + '. A resposta da pessoa chega em ' + SUPORTE + '.', 'Enviar agora', {
+      aviso: c.emailEm ? mandou(c) + '. Enviar agora manda outro.' : '', previa: m.html,
+      outro: ['App de e-mail', function () { abrirEmail(c, m.assunto, m.texto); }], copiar: function () { copiar(m.texto, 'Mensagem copiada. É só colar na conversa.'); } })) return;
+    fazer(b, async function () {
+      await carregar();   // a pessoa pode ter comprado com a pagina aberta
+      var agora = dados.contas.find(function (x) { return x.id === c.id; });
+      if (!agora || convite(agora).html !== m.html) throw falha('A situação desta conta mudou. Abra o e-mail de novo.');
+      await chamar('email', { conta: c.id, assunto: m.assunto, html: m.html, texto: m.texto });
+    }, null, 'E-mail enviado.');
   }
   async function renovarChave(b, k) {
     var res = function (v) { return vencimento(k.ativada, v); }, agora = Date.now();
